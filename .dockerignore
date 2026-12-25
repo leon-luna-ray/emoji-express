@@ -1,3 +1,6 @@
+# History can contain old secrets
+.git
+
 # flyctl launch added from .gitignore
 **/.env
 

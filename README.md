@@ -39,9 +39,9 @@ docker compose up --build
 
 ## Technologies
 
-- React
-- Vite
+- React.js
 - Tailwind CSS
+- Vite.js
 - Node.js and Express
 - MongoDB and Mongoose
 - Docker

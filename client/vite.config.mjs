@@ -9,6 +9,12 @@ export default defineConfig({
   build: {
     outDir: 'build',
   },
+  server: {
+    // Keeps the app and API on one origin, as in production
+    proxy: {
+      '/api': process.env.API_PROXY_TARGET || 'http://localhost:8090',
+    },
+  },
   resolve: {
     alias: {
       '@': '/src',
