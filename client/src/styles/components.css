@@ -104,3 +104,12 @@
 .emoji-card:focus-visible {
   @apply outline-[3px] outline-offset-2 outline-black;
 }
+
+/* A link that looks like a button */
+.link-btn {
+  @apply inline-block px-[0.75rem] md:px-[1rem] md:min-w-[7rem] text-center no-underline;
+}
+
+.section-title {
+  @apply text-[1.75rem] md:text-[2rem] leading-[120%];
+}

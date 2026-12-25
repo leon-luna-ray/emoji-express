@@ -1,63 +1,116 @@
 import React, { useState, useEffect } from 'react';
-import { Link } from "react-router-dom";
+import { Link } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
+import emojis from '@/lib/emojis';
+import Demo from '@/components/Demo';
+import Panel from '@/components/Panel';
 
-const HomePage = () => {
-    const faceEmojis = [
-        '😀', '😃', '😄', '😁', '😆', '😅', '😂', '🤣',
-        '😊', '😇', '🙂', '🙃', '😉', '😌', '😍', '🥰',
-        '😋', '😎', '🤩', '😏', '😒', '😞', '😔', '😟',
-        '😕', '🙁', '☹️', '😢', '😭', '😤', '😠', '😡',
-        '🤯', '😳', '😱', '😨', '😰', '😥', '😓', '🤔',
-        '🤗', '🤭', '🥳', '🥺', '🤤', '🤢', '🤮', '🤫',
-    ];
+const STEPS = [
+  {
+    title: '1. Tap a mood',
+    color: 'bg-chartreuse',
+    emoji: '👆',
+    text: `Pick from ${emojis.length} emojis. It's saved right away.`,
+  },
+  {
+    title: '2. Add a note',
+    color: 'bg-hot-pink',
+    emoji: '📝',
+    text: 'Write down what happened, or skip it.',
+  },
+  {
+    title: '3. Look back',
+    color: 'bg-orange',
+    emoji: '📊',
+    text: 'See your history, your streak and the feelings you log most.',
+  },
+];
 
-    // State
-    const { isLoggedIn, logOut } = useAuth();
-    const [currentIndex, setCurrentIndex] = useState(0);
+// Has its own state so the rest of the page doesn't render on every change
+const RotatingEmoji = () => {
+  const [index, setIndex] = useState(() => emojis.findIndex(({ name }) => name === 'happy'));
 
-    // Lifecycle
-    useEffect(() => {
-        const updateIndex = () => {
-            const randomIndex = Math.floor(Math.random() * faceEmojis.length);
-            setCurrentIndex(randomIndex);
-        };
-        const intervalId = setInterval(updateIndex, 800);
-        return () => clearInterval(intervalId);
-    }, []);
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
-    return (
-        <div className="w-full max-w-[1024px] mx-auto widget-padding lg:py-[3rem] flex items-center text-black border-black bg-electric-blue border-[4px]">
-            <div className="flex-col-1 text-center justify-center items-center lg:max-w-[70%] lg:mx-auto">
-                <div className="flex flex-col gap-y-[0.5rem] text-center">
+    // Steps ahead by at least one, so the same emoji never shows twice in a row
+    const intervalId = setInterval(() => {
+      const step = 1 + Math.floor(Math.random() * (emojis.length - 1));
+      setIndex((current) => (current + step) % emojis.length);
+    }, 800);
+    return () => clearInterval(intervalId);
+  }, []);
 
-                    <h1 className='font-primary'>Emoji Express</h1>
-                    <div className="label-text-3">Mood Tracking App</div>
-                </div>
-                <div className="my-[2rem] flex flex-col items-center">
+  return (
+    <p aria-hidden='true' className='h-[7rem] md:h-[9rem] flex items-center justify-center text-[5.5rem] md:text-[7rem] leading-[100%]'>
+      {emojis[index].emoji}
+    </p>
+  );
+};
 
-                    <p className='!text-[3rem] font-[500] leading-[100%]'>Today I feel</p>
-                    <p className='text-[8rem] py-[1rem]'>{faceEmojis[currentIndex]}</p>
-                    <p className='lg:w-[50%]'>Embark on a journey of self-discovery and emotional well-being with our unique mood tracking app. Emoji Express lets you capture your mood with just a tap of an emoji. 🎉</p>
-                </div>
-                <div className="flex gap-x-[2rem] justify-center pt-[2rem]">
-                    {isLoggedIn ?
-                        <Link to='/dashboard'>
-                            <span className="btn green">Go To Dashboard</span>
-                        </Link> :
-                        <>
-                            <Link to='/login'>
-                                <span className="btn green min-w-[6rem]">Login</span>
-                            </Link>
-                            <Link to='/signup'>
-                                <span className="btn yellow min-w-[6rem]">Signup</span>
-                            </Link>
-                        </>
-                    }
-                </div>
+const AccountLinks = () => {
+  const { isLoggedIn } = useAuth();
+
+  return isLoggedIn ?
+    <Link to='/dashboard' className='btn green link-btn'>Go To Dashboard</Link> :
+    <>
+      <Link to='/signup' className='btn yellow link-btn'>Signup</Link>
+      <Link to='/login' className='btn green link-btn'>Login</Link>
+    </>;
+};
+
+const HomePage = () => (
+  <div className='w-full max-w-[1064px] mx-auto flex flex-col gap-[2.5rem] md:gap-[3.5rem] p-[0.875rem] md:p-[1.25rem] text-black'>
+    <section className='border-thick bg-electric-blue flex flex-col items-center gap-[1.25rem] text-center px-[1rem] py-[2rem] md:py-[3rem]'>
+      <div className='flex-col-05'>
+        <h1 className='font-primary text-[2rem]! md:text-[3rem]! leading-[110%]'>Emoji Express</h1>
+        <p className='label-text-3'>Mood Tracking App</p>
+      </div>
+      <div>
+        <p className='text-[2rem] md:text-[2.5rem] font-[500] leading-[110%]'>Today I feel</p>
+        <RotatingEmoji />
+      </div>
+      <p className='max-w-[32rem]'>
+        Tap an emoji to record how you feel. Add a note if you want to, then look back to see how your days have been.
+      </p>
+      <div className='flex flex-wrap justify-center gap-[0.5rem] md:gap-[0.875rem]'>
+        <AccountLinks />
+        <a href='#demo' className='btn plain link-btn'>Try it</a>
+      </div>
+    </section>
+
+    <section aria-labelledby='how-it-works' className='flex-col-1'>
+      <h2 id='how-it-works' className='section-title'>How it works</h2>
+      <div className='grid md:grid-cols-3 gap-[0.875rem] md:gap-[1.25rem]'>
+        {STEPS.map(({ title, color, emoji, text }) => (
+          <Panel key={title} title={title} color={color}>
+            <div className='flex md:flex-col items-center md:items-start gap-[1rem]'>
+              <span aria-hidden='true' className='text-[2.75rem] leading-[100%]'>{emoji}</span>
+              <p>{text}</p>
             </div>
-        </div>
-    )
-}
+          </Panel>
+        ))}
+      </div>
+    </section>
+
+    <section id='demo' aria-labelledby='demo-title' className='flex-col-1 scroll-mt-[1.25rem]'>
+      <div className='flex-col-03'>
+        <h2 id='demo-title' className='section-title'>Try it</h2>
+        <p>This is sample data. Nothing you do here is saved.</p>
+      </div>
+      <Demo />
+    </section>
+
+    <section aria-labelledby='account-title' className='border-thick bg-electric-blue flex flex-col md:flex-row md:items-center justify-between gap-[1.25rem] p-[1rem] md:p-[2rem]'>
+      <div className='flex-col-03'>
+        <h2 id='account-title' className='section-title'>Keep your own</h2>
+        <p className='max-w-[32rem]'>Your moods are only visible to your account, and you can see them on any device.</p>
+      </div>
+      <div className='flex flex-wrap gap-[0.875rem] shrink-0'>
+        <AccountLinks />
+      </div>
+    </section>
+  </div>
+);
 
 export default HomePage;
