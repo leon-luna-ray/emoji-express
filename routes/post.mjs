@@ -1,6 +1,7 @@
 import express from 'express';
 import Post from '../models/Post.mjs';
 import authMiddleware from '../middleware/authMiddleware.mjs';
+import { postWriteLimiter } from '../middleware/rateLimits.mjs';
 
 const router = express.Router();
 
@@ -30,12 +31,23 @@ router.get('/', async (req, res) => {
 // });
 
 // POST
-router.post('/', async (req, res) => {
+router.post('/', postWriteLimiter, async (req, res) => {
   try {
-    const newPost = new Post({ ...req.body, userId: req.userData.userId });
+    const { name, secondary, type, level, emoji } = req.body ?? {};
+    const newPost = new Post({
+      name,
+      secondary,
+      type,
+      level,
+      emoji,
+      userId: req.userData.userId,
+    });
     await newPost.save();
     res.status(201).json(newPost);
   } catch (error) {
+    if (error.name === 'ValidationError') {
+      return res.status(400).json({ error: 'Invalid post' });
+    }
     console.error('Error creating post:', error);
     res.status(500).json({ error: 'Could not create the post' });
   }
@@ -55,7 +67,7 @@ router.post('/', async (req, res) => {
 // });
 
 // DELETE
-router.delete('/:id', async (req, res) => {
+router.delete('/:id', postWriteLimiter, async (req, res) => {
   try {
     const post = await Post.findOneAndDelete({
       _id: req.params.id,

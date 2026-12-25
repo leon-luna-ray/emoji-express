@@ -74,6 +74,7 @@ const Signup = () => {
                             type="password"
                             id="password"
                             name="password"
+                            minLength={8}
                             value={formData.password}
                             onChange={handleChange}
                             className="mt-1 p-2 w-full border-regular bg-white"
@@ -86,6 +87,7 @@ const Signup = () => {
                             type="password"
                             id="confirmPassword"
                             name="confirmPassword"
+                            minLength={8}
                             value={formData.confirmPassword}
                             onChange={handleChange}
                             className="mt-1 p-2 w-full border-regular bg-white"

@@ -25,10 +25,7 @@ const Login = () => {
 
         try {
             const response = await loginUser(formData);
-            const { token } = response.data;
-
-            localStorage.setItem('token', token);
-            logIn(token);
+            logIn(response.data.user);
 
             navigate('/dashboard');
         } catch (error) {

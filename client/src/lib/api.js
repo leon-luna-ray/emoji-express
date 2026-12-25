@@ -5,20 +5,11 @@ const baseURL = import.meta.env.VITE_BASE_API_URL || '/api/v1';
 // Client for endpoints that require a logged-in user
 const authApi = axios.create({ baseURL });
 
-authApi.interceptors.request.use((config) => {
-  const token = localStorage.getItem('token');
-  if (token) {
-    config.headers.Authorization = `Bearer ${token}`;
-  }
-  return config;
-});
-
-// Tokens last an hour, so send the user back to login when theirs is rejected
+// Logins last an hour, so send the user back to login when theirs has expired
 authApi.interceptors.response.use(
   (response) => response,
   (error) => {
     if (error.response?.status === 401) {
-      localStorage.removeItem('token');
       window.location.assign('/login');
     }
     return Promise.reject(error);
@@ -55,6 +46,17 @@ export const deletePost = async (postId) => {
 };
 
 // Auth
+// Uses plain axios: a 401 here only means nobody is logged in, so don't redirect
+export const fetchCurrentUser = async () => {
+  try {
+    const response = await axios.get(`${baseURL}/auth/me`);
+    return response.data.user;
+  } catch (error) {
+    if (error.response?.status === 401) return null;
+    throw error;
+  }
+};
+export const logOutUser = () => axios.post(`${baseURL}/auth/logout`);
 export const createNewUser = async (data) => {
   try {
       const response = await axios.post(`${baseURL}/auth/register`, data);

@@ -1,22 +1,41 @@
-FROM node:26-slim
+FROM node:26-slim AS base
 
 RUN npm install -g pnpm@12.30.1
+
+# Build the frontend in client folder
+FROM base AS client
+
+WORKDIR /app/client
+
+COPY client/package.json client/pnpm-lock.yaml ./
+RUN pnpm install --frozen-lockfile
+
+COPY client/ ./
+RUN pnpm build
+
+# Server dependencies, without development packages
+FROM base AS deps
 
 WORKDIR /app
 
 COPY package.json pnpm-lock.yaml ./
+RUN pnpm install --prod --frozen-lockfile
 
-RUN pnpm install --frozen-lockfile
+# Final image
+FROM node:26-slim
 
-COPY . .
+ENV NODE_ENV=production
 
-# Build the frontend in client folder
-WORKDIR /app/client
-RUN pnpm install --frozen-lockfile
-RUN pnpm build
-
-# Return to main app directory
 WORKDIR /app
+
+COPY --from=deps /app/node_modules ./node_modules
+COPY package.json index.mjs loadEnvironment.mjs ./
+COPY middleware ./middleware
+COPY models ./models
+COPY routes ./routes
+COPY --from=client /app/client/build ./client/build
+
+USER node
 
 EXPOSE 3000
 

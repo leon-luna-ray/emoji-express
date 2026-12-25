@@ -10,7 +10,7 @@ const Dasboard = () => {
   const navigate = useNavigate();
 
   // State
-  const { user, isLoggedIn, logIn } = useAuth();
+  const { user, isLoading } = useAuth();
   const [posts, setPosts] = useState([]);
   const [currentEmoji, setCurrentEmoji] = useState(null);
 
@@ -27,7 +27,6 @@ const Dasboard = () => {
   const savePost = async () => {
     try {
       const newPost = {
-        createdAt: new Date(),
         name: currentEmoji.name,
         secondary: currentEmoji.secondary,
         type: currentEmoji.type,
@@ -79,15 +78,10 @@ const Dasboard = () => {
 
   // Lifecycle
   useEffect(() => {
-    const storedToken = localStorage.getItem('token');
-
-    if (!storedToken) {
+    if (!isLoading && !user) {
       navigate('/login');
-      return;
     }
-
-    logIn(storedToken);
-  }, []);
+  }, [isLoading, user]);
 
   useEffect(() => {
     if (user?.id) {
@@ -95,7 +89,7 @@ const Dasboard = () => {
     }
   }, [user?.id]);
 
-  if (!user || !isLoggedIn) {
+  if (!user) {
     return null;
   }
 
