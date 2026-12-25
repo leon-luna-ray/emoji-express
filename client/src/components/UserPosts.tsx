@@ -26,7 +26,7 @@ const UserPosts = ({ posts, deletePost }: UserPostsProps) => {
           <span>Feeling</span>
           <span>Note</span>
         </div>
-        <ul>
+        <ul role='list'>
           {shownPosts.map((post) => {
             const { date, time } = formatDateAndTime(post.createdAt);
             const feeling = getFeeling(post);
@@ -37,7 +37,7 @@ const UserPosts = ({ posts, deletePost }: UserPostsProps) => {
                   {date}<span className='lg:hidden'>, </span><span className='lg:block'>{time}</span>
                 </p>
                 <p className='flex items-center gap-[0.625rem] font-bold max-lg:w-full'>
-                  <span className='text-[1.75rem] leading-[120%]'>{post.emoji}</span>
+                  <span aria-hidden='true' className='text-[1.75rem] leading-[120%]'>{post.emoji}</span>
                   <span className='break-words min-w-0'>{post.name}</span>
                 </p>
                 <p className='max-lg:order-3'>

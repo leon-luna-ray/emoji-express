@@ -11,7 +11,7 @@ const StatTiles = ({ streak, topFeeling }: StatTilesProps) => {
     { label: 'day streak', value: streak, style: 'bg-hot-pink rotate-[-1deg]' },
     {
       label: 'most felt',
-      value: topFeeling ? <>{topFeeling.emoji}<span className='max-md:sr-only'> {topFeeling.label}</span></> : '–',
+      value: topFeeling ? <><span aria-hidden='true'>{topFeeling.emoji}</span><span className='max-md:sr-only'> {topFeeling.label}</span></> : '–',
       style: 'bg-chartreuse rotate-[1deg]',
     },
   ];

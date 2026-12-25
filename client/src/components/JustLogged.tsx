@@ -41,7 +41,7 @@ const JustLogged = ({ post, isFavorite, onUpdate, onDelete, onToggleFavorite }: 
   return (
     <div className='flex flex-wrap items-end gap-[1rem]'>
       <div className='flex items-center gap-[1rem] max-md:w-full'>
-        <span className='text-[3.25rem] leading-[100%]'>{post.emoji}</span>
+        <span aria-hidden='true' className='text-[3.25rem] leading-[100%]'>{post.emoji}</span>
         <div>
           <p className='text-[1.25rem] font-bold'>Saved: {post.name}</p>
           <p className='font-tertiary text-[0.875rem]'>{date}, {time}</p>

@@ -16,6 +16,20 @@ body {
 a {
   @apply text-inherit underline hover:text-inherit;
 }
+/* Tailwind's default is too light to read easily */
+::placeholder {
+  color: color-mix(in oklab, currentcolor 70%, transparent);
+}
+
+:focus-visible {
+  @apply outline-[3px] outline-offset-2 outline-black;
+}
+
+/* Only focused by script, after a page change or from the skip link */
+main:focus-visible {
+  outline: none;
+}
+
 h1,
 h2,
 h3,

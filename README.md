@@ -38,7 +38,14 @@ docker compose up --build
 | Stop | `docker compose down` |
 | Stop and erase the local database | `docker compose down -v` |
 | Pick up dependency changes | `docker compose up --build -V` |
+| Run tests | `pnpm test`, in the root and in `client/` (run `pnpm install` in each first) |
 | Check types | `pnpm typecheck`, in the root and in `client/` (run `pnpm install` in each first) |
+
+## Tests
+
+Tests use [Vitest](https://vitest.dev/). The server tests send real requests to the API with a temporary in-memory MongoDB, so they never touch your database. MongoDB is downloaded the first time they run. Use `pnpm test:watch` to rerun them as you work.
+
+Pushing to `main` deploys the app only if the type checks and all tests pass.
 
 ## Technologies
 

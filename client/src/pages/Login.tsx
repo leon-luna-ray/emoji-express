@@ -2,10 +2,12 @@ import React, { useState, type ChangeEvent, type SubmitEvent } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { getErrorMessage, loginUser } from '@/lib/api';
 import { useAuth } from '@/contexts/AuthContext';
+import { usePageTitle } from '@/hooks/usePageTitle';
 import AuthCard from '@/components/AuthCard';
 
 const Login = () => {
     const navigate = useNavigate();
+    usePageTitle('Login');
     const { logIn } = useAuth();
     // Passed along by the signup page
     const signupMessage: string | undefined = useLocation().state?.message;

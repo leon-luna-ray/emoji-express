@@ -32,7 +32,7 @@ const AuthCard = ({ title, color, intro, errorMessage, children }: AuthCardProps
       <div className='panel-body md:p-[2rem]!'>
         <p>{intro}</p>
         {errorMessage &&
-          <p role='alert' className='border-regular bg-hot-pink p-[0.75rem] font-bold'>{errorMessage}</p>
+          <p id='form-error' role='alert' className='border-regular bg-hot-pink p-[0.75rem] font-bold'>{errorMessage}</p>
         }
         {children}
       </div>
