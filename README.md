@@ -48,15 +48,15 @@ docker compose up --build
 - Fly.io
 - GitHub Actions
 
+## License
+
+[MIT](https://opensource.org/licenses/MIT)
+
 ## Links
 
 - URL: [https://emoji-express.rayluna.dev/](https://emoji-express.rayluna.dev/)
 - App: [https://emoji-express.fly.dev/](https://emoji-express.fly.dev/)
 - Repo: [https://github.com/leon-luna-ray/emoji-express](https://github.com/leon-luna-ray/emoji-express)
-
-## License
-
-[MIT](https://opensource.org/licenses/MIT)
 
 ## Contact
 
