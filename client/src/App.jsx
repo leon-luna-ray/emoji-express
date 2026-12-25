@@ -1,15 +1,15 @@
 import React from 'react';
 import { Routes, Route } from "react-router-dom"
 
-import { AuthProvider, useAuth } from './contexts/AuthContext';
-import Header from './components/Header';
-import Footer from './components/Footer';
-import Home from './pages/Home';
-import Dashboard from './pages/Dashboard';
-import Login from './pages/Login';
-import Signup from './pages/Signup';
+import { AuthProvider, useAuth } from '@/contexts/AuthContext';
+import Header from '@/components/Header';
+import Footer from '@/components/Footer';
+import Home from '@/pages/Home';
+import Dashboard from '@/pages/Dashboard';
+import Login from '@/pages/Login';
+import Signup from '@/pages/Signup';
 
-import './styles/index.css'
+import '@/styles/index.css'
 
 const App = () => {
 

@@ -1,10 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom'
-import { fetchPosts, createPost, deletePost } from '../lib/api'
-import { useAuth } from '../contexts/AuthContext'
+import { fetchPosts, createPost, deletePost } from '@/lib/api'
+import { useAuth } from '@/contexts/AuthContext'
 
-import EmojiGrid from '../components/EmojiGrid';
-import UserPosts from '../components/UserPosts';
+import EmojiGrid from '@/components/EmojiGrid';
+import UserPosts from '@/components/UserPosts';
 
 const Dasboard = () => {
   const navigate = useNavigate();

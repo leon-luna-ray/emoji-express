@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { fetchCurrentUser, logOutUser } from '../lib/api';
+import { fetchCurrentUser, logOutUser } from '@/lib/api';
 
 const AuthContext = createContext();
 

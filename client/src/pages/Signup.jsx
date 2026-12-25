@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useNavigate, Link } from "react-router-dom";
-import { createNewUser } from '../lib/api'
+import { createNewUser } from '@/lib/api'
 
 const Signup = () => {
     const navigate = useNavigate();
