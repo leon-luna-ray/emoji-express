@@ -6,10 +6,11 @@
   },
   "description": "Server for Emoji Express app.",
   "type": "module",
-  "main": "index.mjs",
+  "main": "index.ts",
   "scripts": {
-    "start": "node index.mjs",
-    "dev": "nodemon index.mjs"
+    "start": "node index.ts",
+    "dev": "node --watch index.ts",
+    "typecheck": "tsc"
   },
   "author": "Ray Luna",
   "license": "ISC",
@@ -24,6 +25,10 @@
     "mongoose": "^9.13.6"
   },
   "devDependencies": {
-    "nodemon": "^3.1.14"
+    "@types/cookie-parser": "^1.4.10",
+    "@types/express": "^5.0.6",
+    "@types/jsonwebtoken": "^9.0.10",
+    "@types/node": "^26.6.12",
+    "typescript": "^7.1.2"
   }
 }
