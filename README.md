@@ -1,28 +1,28 @@
 # Emoji Express
 
 [![Fly Deploy](https://github.com/leon-luna-ray/emoji-express/actions/workflows/fly-deploy.yml/badge.svg?branch=main)](https://github.com/leon-luna-ray/emoji-express/actions/workflows/fly-deploy.yml)
-[![Website](https://img.shields.io/website?url=https%3A%2F%2Femoji-express.rayluna.dev&label=website)](https://emoji-express.rayluna.dev/)
+[![Website](https://img.shields.io/website?url=https%3A%2F%2Femoji-express.rayluna.app&label=website)](https://emoji-express.rayluna.app/)
 [![Last commit](https://img.shields.io/github/last-commit/leon-luna-ray/emoji-express/main)](https://github.com/leon-luna-ray/emoji-express/commits/main)
 [![Node version](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fleon-luna-ray%2Femoji-express%2Fmain%2Fpackage.json&query=%24.engines.node&label=node&color=339933)](./package.json)
 [![License: MIT](https://img.shields.io/badge/license-MIT-yellow)](https://opensource.org/licenses/MIT)
 
 A mood tracker: tap an emoji to record how you feel and look back on your history.
 
-[🚀 https://emoji-express.rayluna.dev/](https://emoji-express.rayluna.dev/)
+[🚀 https://emoji-express.rayluna.app/](https://emoji-express.rayluna.app/)
 
-![Dashboard with the mood picker, the latest mood, a streak and charts of feelings](./client/assets/dashboard.png)
+![Dashboard with the mood picker, the latest mood, a streak and charts of feelings](./docs/images/dashboard.png)
 
 ## Screenshots
 
 ### Home
 
-![Home page with links to sign up, log in or try the demo](./client/assets/home.png)
+![Home page with links to sign up, log in or try the demo](./docs/images/home.png)
 
 ### On a phone
 
 | Log | History | Stats |
 |---|---|---|
-| ![Log tab with favorite moods to tap](./client/assets/phone-log.png) | ![History tab with filters and past moods](./client/assets/phone-history.png) | ![Stats tab with a streak and feeling charts](./client/assets/phone-stats.png) |
+| ![Log tab with favorite moods to tap](./docs/images/phone-log.png) | ![History tab with filters and past moods](./docs/images/phone-history.png) | ![Stats tab with a streak and feeling charts](./docs/images/phone-stats.png) |
 
 ## Features
 
@@ -77,14 +77,14 @@ Pushing to `main` deploys the app only if the type checks and all tests pass.
 
 ## Links
 
-- URL: [https://emoji-express.rayluna.dev/](https://emoji-express.rayluna.dev/)
+- URL: [https://emoji-express.rayluna.app/](https://emoji-express.rayluna.app/)
 - App: [https://emoji-express.fly.dev/](https://emoji-express.fly.dev/)
-- Repo: [https://github.com/leon-luna-ray/emoji-express](https://github.com/leon-luna-ray/emoji-express)
+- Repo: [https://github.com/leon-luna-ray/emoji-express/](https://github.com/leon-luna-ray/emoji-express/)
 
 ## Contact
 
 Author: Ray Luna
 
 - E-Mail: leon.luna.ray@gmail.com
-- GitHub: [leon-luna-ray](https://github.com/leon-luna-ray)
+- GitHub: [leon-luna-ray](https://github.com/leon-luna-ray/)
 - Website: [https://www.rayluna.dev/](https://www.rayluna.dev/)

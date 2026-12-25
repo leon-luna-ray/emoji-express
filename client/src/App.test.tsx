@@ -16,7 +16,7 @@ beforeEach(() => {
 it('moves focus and changes the title when the page changes', async () => {
   render(<MemoryRouter><App /></MemoryRouter>);
   const user = userEvent.setup();
-  expect(document.title).toBe('Emoji Express');
+  expect(document.title).toBe('Emoji Express | Mood tracker');
   expect(document.body).toHaveFocus();
 
   await user.click(screen.getAllByRole('link', { name: 'Signup' })[0]);

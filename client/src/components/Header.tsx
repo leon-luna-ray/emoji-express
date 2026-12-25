@@ -9,14 +9,14 @@ const Header = () => {
   return (
     <header className='w-full'>
       <div className='bg-black'>
-        <div className='widget-padding flex justify-between items-center'>
-          <Link to='/' className='logo-text '>
+        <div className='widget-padding flex justify-between items-center gap-[1rem]'>
+          <Link to='/' className='logo-text shrink-0'>
             <p>Emoji</p>
             <p>Express</p>
           </Link>
-          <nav className='flex max-md:flex-col max-md:items-end gap-[0.5rem] items-center'>
+          <nav className='min-w-0 flex max-md:flex-col max-md:items-end gap-[0.5rem] items-center'>
             {!!user?.email &&
-              <p className='text-yellow font-[500] text-end'>{user.email}</p>
+              <p className='text-yellow font-[500] text-end wrap-anywhere'>{user.email}</p>
             }
             {!!isLoggedIn &&
               <button onClick={logOut} className='btn red'>Logout</button>
