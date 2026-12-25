@@ -1,6 +1,7 @@
 import React, { useState, type ChangeEvent, type SubmitEvent } from 'react';
 import { useNavigate, Link } from "react-router-dom";
 import { createNewUser, getErrorMessage } from '@/lib/api'
+import AuthCard from '@/components/AuthCard';
 
 const Signup = () => {
     const navigate = useNavigate();
@@ -11,6 +12,8 @@ const Signup = () => {
         password: '',
         confirmPassword: '',
     });
+    const [errorMessage, setErrorMessage] = useState('');
+    const [isSubmitting, setSubmitting] = useState(false);
 
     // Methods
     const handleChange = (e: ChangeEvent<HTMLInputElement>) => {
@@ -21,91 +24,85 @@ const Signup = () => {
     };
     const handleSubmit = async (e: SubmitEvent) => {
         e.preventDefault();
+        setErrorMessage('');
 
-        try {
-            if (formData.password !== formData.confirmPassword) {
-                alert('Passwords do not match');
-                setFormData({
-                    ...formData,
-                    password: '',
-                    confirmPassword: '',
-                });
-                return;
-            }
-
-            const response = await createNewUser(formData);
-
+        if (formData.password !== formData.confirmPassword) {
+            setErrorMessage('Passwords do not match');
             setFormData({
-                email: '',
+                ...formData,
                 password: '',
                 confirmPassword: '',
             });
+            return;
+        }
 
-            alert(response.data.message)
-            navigate('/login')
+        setSubmitting(true);
+        try {
+            await createNewUser(formData);
+            navigate('/login', { state: { message: 'Your account is ready. Log in to get started.' } });
         } catch (error) {
-            alert(getErrorMessage(error) || 'Signup failed. Could not reach the server, please try again.');
+            setErrorMessage(getErrorMessage(error) || 'Signup failed. Could not reach the server, please try again.');
+            setSubmitting(false);
         }
     };
 
     return (
-        <div className='w-full max-w-[1024px] mx-auto flex justify-center items-center bg-electric-blue border-thick'>
-            <div className="w-full md:w-[40%] text-black flex-col-1 widget-padding">
-                <div className="text-center flex-col-05">
-                    <p className='font-primary'>EmojiEpxress</p>
-                    <h1 className='text-center'>Signup</h1>
+        <AuthCard
+            title='Signup'
+            color='bg-chartreuse'
+            intro='Create an account to keep track of your moods.'
+            errorMessage={errorMessage}
+        >
+            <form onSubmit={handleSubmit} className='flex-col-1'>
+                <div>
+                    <label htmlFor="email" className="block label-text-3">Email</label>
+                    <input
+                        type="email"
+                        id="email"
+                        name="email"
+                        autoComplete="email"
+                        value={formData.email}
+                        onChange={handleChange}
+                        className="mt-1 p-2 w-full border-regular bg-white"
+                        required
+                    />
                 </div>
-                <form onSubmit={handleSubmit} className='flex-col-1 items-center'>
-                    <div className='w-full'>
-                        <label htmlFor="email" className="block label-text-3">Email</label>
-                        <input
-                            type="email"
-                            id="email"
-                            name="email"
-                            value={formData.email}
-                            onChange={handleChange}
-                            className="mt-1 p-2 w-full border-regular bg-white"
-                            required
-                        />
-                    </div>
-                    <div className='w-full'>
-                        <label htmlFor="password" className="block label-text-3">Password</label>
-                        <input
-                            type="password"
-                            id="password"
-                            name="password"
-                            minLength={8}
-                            value={formData.password}
-                            onChange={handleChange}
-                            className="mt-1 p-2 w-full border-regular bg-white"
-                            required
-                        />
-                    </div>
-                    <div className='w-full'>
-                        <label htmlFor="confirmPassword" className="block label-text-3">Confirm Password</label>
-                        <input
-                            type="password"
-                            id="confirmPassword"
-                            name="confirmPassword"
-                            minLength={8}
-                            value={formData.confirmPassword}
-                            onChange={handleChange}
-                            className="mt-1 p-2 w-full border-regular bg-white"
-                            required
-                        />
-                    </div>
-                    <div className="py-[2rem]">
-                        <button type="submit" className="btn green mt-[24rem] w-full">
-                            Signup
-                        </button>
-                    </div>
-                </form>
-                <div className='text-[0.875rem] font-[300] text-center pt-[1rem] flex-col-03'>
-                    <span>Already have an account?</span>
-                    <Link to='/login' className='text-red-600 underline underline-offset-2'>Click here to login</Link>
+                <div>
+                    <label htmlFor="password" className="block label-text-3">Password (8 characters or more)</label>
+                    <input
+                        type="password"
+                        id="password"
+                        name="password"
+                        autoComplete="new-password"
+                        minLength={8}
+                        value={formData.password}
+                        onChange={handleChange}
+                        className="mt-1 p-2 w-full border-regular bg-white"
+                        required
+                    />
                 </div>
-            </div>
-        </div>
+                <div>
+                    <label htmlFor="confirmPassword" className="block label-text-3">Confirm password</label>
+                    <input
+                        type="password"
+                        id="confirmPassword"
+                        name="confirmPassword"
+                        autoComplete="new-password"
+                        minLength={8}
+                        value={formData.confirmPassword}
+                        onChange={handleChange}
+                        className="mt-1 p-2 w-full border-regular bg-white"
+                        required
+                    />
+                </div>
+                <button type="submit" disabled={isSubmitting} className="btn green w-full mt-[0.5rem]">
+                    {isSubmitting ? 'Signing up...' : 'Signup'}
+                </button>
+            </form>
+            <p className='text-center'>
+                Already have an account? <Link to='/login' className='font-bold'>Log in</Link>
+            </p>
+        </AuthCard>
     );
 };
 

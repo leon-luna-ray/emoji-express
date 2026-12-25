@@ -1,17 +1,22 @@
 import React, { useState, type ChangeEvent, type SubmitEvent } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { getErrorMessage, loginUser } from '@/lib/api';
 import { useAuth } from '@/contexts/AuthContext';
+import AuthCard from '@/components/AuthCard';
 
 const Login = () => {
     const navigate = useNavigate();
     const { logIn } = useAuth();
+    // Passed along by the signup page
+    const signupMessage: string | undefined = useLocation().state?.message;
 
     // State
     const [formData, setFormData] = useState({
         email: '',
         password: '',
     });
+    const [errorMessage, setErrorMessage] = useState('');
+    const [isSubmitting, setSubmitting] = useState(false);
 
     // Methods
     const handleChange = (e: ChangeEvent<HTMLInputElement>) => {
@@ -22,6 +27,8 @@ const Login = () => {
     };
     const handleSubmit = async (e: SubmitEvent) => {
         e.preventDefault();
+        setErrorMessage('');
+        setSubmitting(true);
 
         try {
             const response = await loginUser(formData);
@@ -29,56 +36,53 @@ const Login = () => {
 
             navigate('/dashboard');
         } catch (error) {
-            alert(getErrorMessage(error) || 'Login failed');
+            setErrorMessage(getErrorMessage(error) || 'Login failed. Please try again.');
+            setSubmitting(false);
         }
     };
 
-
     return (
-        <div className='w-full max-w-[1024px] mx-auto flex justify-center items-center bg-electric-blue border-thick'>
-            <div className="w-full md:w-[40%] text-black flex-col-1 widget-padding">
-                <div className="text-center flex-col-05">
-                    <p className='font-primary'>EmojiEpxress</p>
-                    <h1 className='text-center'>Login</h1>
+        <AuthCard
+            title='Login'
+            color='bg-electric-blue'
+            intro={signupMessage || 'Welcome back. How are you feeling today?'}
+            errorMessage={errorMessage}
+        >
+            <form onSubmit={handleSubmit} className='flex-col-1'>
+                <div>
+                    <label htmlFor="email" className="block label-text-3">Email</label>
+                    <input
+                        type="email"
+                        id="email"
+                        name="email"
+                        autoComplete="email"
+                        value={formData.email}
+                        onChange={handleChange}
+                        className="mt-1 p-2 w-full border-regular bg-white"
+                        required
+                    />
                 </div>
-                <form onSubmit={handleSubmit} className='flex-col-1 items-center'>
-                    <div className='w-full'>
-                        <label htmlFor="email" className="block label-text-3">Email</label>
-                        <input
-                            type="email"
-                            id="email"
-                            name="email"
-                            value={formData.email}
-                            onChange={handleChange}
-                            className="mt-1 p-2 w-full border-regular bg-white"
-                            required
-                        />
-                    </div>
-                    <div className='w-full'>
-                        <label htmlFor="password" className="block label-text-3">Password</label>
-                        <input
-                            type="password"
-                            id="password"
-                            name="password"
-                            value={formData.password}
-                            onChange={handleChange}
-                            className="mt-1 p-2 w-full border-regular bg-white"
-                            required
-                        />
-                    </div>
-                    <div className="py-[2rem]">
-
-                    <button type="submit" className="btn green mt-[24rem] w-full md:w-[6rem]">
-                        Login
-                    </button>
-                    </div>
-                </form>
-                <div className='text-[0.875rem] font-[300] text-center pt-[1rem] flex-col-03'>
-                    <span>Don't have an account?</span>
-                    <Link to='/signup' className='text-red-600 underline underline-offset-2'>Click here to sign up</Link>
+                <div>
+                    <label htmlFor="password" className="block label-text-3">Password</label>
+                    <input
+                        type="password"
+                        id="password"
+                        name="password"
+                        autoComplete="current-password"
+                        value={formData.password}
+                        onChange={handleChange}
+                        className="mt-1 p-2 w-full border-regular bg-white"
+                        required
+                    />
                 </div>
-            </div>
-        </div>
+                <button type="submit" disabled={isSubmitting} className="btn green w-full mt-[0.5rem]">
+                    {isSubmitting ? 'Logging in...' : 'Login'}
+                </button>
+            </form>
+            <p className='text-center'>
+                Don't have an account? <Link to='/signup' className='font-bold'>Sign up</Link>
+            </p>
+        </AuthCard>
     )
 }
 
