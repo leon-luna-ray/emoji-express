@@ -68,7 +68,7 @@ const Signup = () => {
                     />
                 </div>
                 <div>
-                    <label htmlFor="password" className="block label-text-3">Password (8 characters or more)</label>
+                    <label htmlFor="password" className="block label-text-3">Password (8+ characters)</label>
                     <input
                         type="password"
                         id="password"
