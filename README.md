@@ -14,8 +14,10 @@ A mood tracker: tap an emoji to record how you feel and look back on your histor
 
 ## Features
 
-- **One-tap moods:** pick from 24 emojis, and your choice is saved right away.
-- **History:** see your past moods with the date and time, newest first, and delete any you don't want.
+- **One-tap moods:** pick from 40 emojis, and your choice is saved right away. Search for a mood or keep the ones you use most as favorites.
+- **Details:** add a short note, if you want to.
+- **History:** see your past moods, newest first, filter them by date and feeling, and delete any you don't want.
+- **Charts:** see which feelings you log most, how strong they are over time, and your streak.
 - **Accounts:** sign up with an email and password to see your moods on any device.
 
 Moods are stored in MongoDB and are only available to the account that saved them. Logins last an hour.

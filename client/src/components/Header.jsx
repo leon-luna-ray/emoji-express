@@ -7,7 +7,7 @@ const Header = () => {
   const location = useLocation();
 
   return (
-    <header className='lg:pt-[1rem] w-full'>
+    <header className='w-full'>
       <div className='bg-black'>
         <div className='widget-padding flex justify-between items-center'>
           <Link to='/' className='logo-text '>
@@ -16,7 +16,7 @@ const Header = () => {
           </Link>
           <nav className='flex max-md:flex-col max-md:items-end gap-[0.5rem] items-center'>
             {!!user?.email &&
-              <p className='text-yellow-300 font-[500] text-end'>{user.email}</p>
+              <p className='text-yellow font-[500] text-end'>{user.email}</p>
             }
             {!!isLoggedIn &&
               <button onClick={logOut} to='/login' className='btn red'>Logout</button>

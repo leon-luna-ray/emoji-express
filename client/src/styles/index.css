@@ -1,4 +1,5 @@
-@import './fonts.css';
+@import './fonts.css'; /* must stay first, or the browser ignores the font import */
+@import 'lenis/dist/lenis.css';
 @import './base.css';
 @import './components.css';
 @import './theme.css';

@@ -11,7 +11,7 @@ dl, ol, ul, p, h1, h2, h3, h4, h5, h6 {
 
 
 body {
-  @apply font-secondary bg-yellow-300 max-w-[1024px] mx-auto underline-offset-2;
+  @apply font-secondary bg-page max-w-[1440px] mx-auto underline-offset-2;
 }
 a {
   @apply text-inherit underline hover:text-inherit;
