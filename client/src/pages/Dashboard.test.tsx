@@ -94,3 +94,25 @@ it('announces how many moods match a filter', async () => {
   await user.click(screen.getByRole('button', { name: /^Sad\s*0/ }));
   expect(screen.getByText('Moods in history: 0')).toBeInTheDocument();
 });
+
+it('says that moods are loading instead of missing', async () => {
+  let finish = (_: unknown) => {};
+  vi.mocked(api.fetchPosts).mockReturnValue(new Promise((resolve) => { finish = resolve; }) as never);
+  renderPage('/dashboard');
+
+  expect(await screen.findAllByText('Loading your moods...')).not.toHaveLength(0);
+  expect(screen.queryByText('Your moods will show up here.')).not.toBeInTheDocument();
+
+  finish({ data: [] });
+  expect(await screen.findByText('Your moods will show up here.')).toBeInTheDocument();
+  expect(screen.queryByText('Loading your moods...')).not.toBeInTheDocument();
+});
+
+it('does not call moods missing when they could not be loaded', async () => {
+  vi.mocked(api.fetchPosts).mockRejectedValue(new Error());
+  renderPage('/dashboard');
+
+  expect(await screen.findByRole('alert')).toHaveTextContent('Could not load your moods');
+  expect(screen.getAllByText('Your moods could not be loaded.')).not.toHaveLength(0);
+  expect(screen.queryByText('Your moods will show up here.')).not.toBeInTheDocument();
+});

@@ -8,6 +8,7 @@ import Footer from '@/components/Footer';
 import Home from '@/pages/Home';
 import Dashboard from '@/pages/Dashboard';
 import Login from '@/pages/Login';
+import NotFound from '@/pages/NotFound';
 import Signup from '@/pages/Signup';
 
 import '@/styles/index.css'
@@ -41,6 +42,7 @@ const App = () => {
               <Route path="dashboard" element={<Dashboard />} />
               <Route path="login" element={<Login />} />
               <Route path="signup" element={<Signup />} />
+              <Route path="*" element={<NotFound />} />
             </Routes>
           </main>
         </div>

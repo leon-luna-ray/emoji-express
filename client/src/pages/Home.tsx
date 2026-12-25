@@ -27,18 +27,30 @@ const STEPS = [
   },
 ];
 
+const HAPPY = emojis.findIndex(({ name }) => name === 'happy');
+const EMOJI_DELAY = 800;
+const EMOJI_CHANGES = 6; // Moving content has to stop within 5 seconds (WCAG 2.2.2)
+
 // Has its own state so the rest of the page doesn't render on every change
 const RotatingEmoji = () => {
-  const [index, setIndex] = useState(() => emojis.findIndex(({ name }) => name === 'happy'));
+  const [index, setIndex] = useState(HAPPY);
 
   useEffect(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
-    // Steps ahead by at least one, so the same emoji never shows twice in a row
+    let changes = 0;
     const intervalId = setInterval(() => {
+      changes += 1;
+      if (changes === EMOJI_CHANGES) {
+        clearInterval(intervalId);
+        setIndex(HAPPY);
+        return;
+      }
+
+      // Steps ahead by at least one, so the same emoji never shows twice in a row
       const step = 1 + Math.floor(Math.random() * (emojis.length - 1));
       setIndex((current) => (current + step) % emojis.length);
-    }, 800);
+    }, EMOJI_DELAY);
     return () => clearInterval(intervalId);
   }, []);
 

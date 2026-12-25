@@ -33,3 +33,9 @@ it('starts with a link to the content', async () => {
   expect(link).toHaveFocus();
   expect(link).toHaveAttribute('href', `#${screen.getByRole('main').id}`);
 });
+
+it('shows a page for unknown addresses', () => {
+  render(<MemoryRouter initialEntries={['/nope']}><App /></MemoryRouter>);
+  expect(screen.getByRole('heading', { name: 'Page not found' })).toBeInTheDocument();
+  expect(document.title).toBe('Page not found | Emoji Express');
+});

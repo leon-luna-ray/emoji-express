@@ -11,10 +11,13 @@ dl, ol, ul, p, h1, h2, h3, h4, h5, h6 {
 
 
 body {
-  @apply font-secondary bg-page max-w-[1440px] mx-auto underline-offset-2;
+  @apply font-secondary bg-page text-black max-w-[1440px] mx-auto underline-offset-2;
 }
 a {
   @apply text-inherit underline hover:text-inherit;
+}
+button:not(:disabled) {
+  cursor: pointer;
 }
 /* Tailwind's default is too light to read easily */
 ::placeholder {
@@ -40,7 +43,7 @@ h5,
 .h3,
 .h4,
 .h5 {
-  @apply font-bold;
+  @apply font-bold leading-[120%];
 }
 
 h1,

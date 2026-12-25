@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react';
+import { act, screen, within } from '@testing-library/react';
 import { beforeEach, expect, it, vi } from 'vitest';
 import * as api from '@/lib/api';
 import { renderPage } from '@/test/helpers';
@@ -53,4 +53,22 @@ it('keeps the emoji still for reduced motion', async () => {
 
   await new Promise((resolve) => setTimeout(resolve, 1000));
   expect(emoji).toHaveTextContent('🙂');
+});
+
+it('stops changing the emoji within 5 seconds', async () => {
+  vi.useFakeTimers();
+  try {
+    renderPage('/');
+    const emoji = screen.getByText('Today I feel').nextSibling;
+
+    await act(() => vi.advanceTimersByTimeAsync(800));
+    expect(emoji).not.toHaveTextContent('🙂');
+
+    await act(() => vi.advanceTimersByTimeAsync(4200));
+    expect(emoji).toHaveTextContent('🙂');
+    await act(() => vi.advanceTimersByTimeAsync(5000));
+    expect(emoji).toHaveTextContent('🙂');
+  } finally {
+    vi.useRealTimers();
+  }
 });

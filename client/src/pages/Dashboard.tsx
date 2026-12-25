@@ -45,7 +45,7 @@ const Dashboard = () => {
   // State
   const { user, isLoading } = useAuth();
   const [posts, setPosts] = useState<Post[]>([]); // newest first
-  const [hasLoaded, setHasLoaded] = useState(false);
+  const [loadState, setLoadState] = useState<'loading' | 'loaded' | 'failed'>('loading');
   const [favorites, setFavorites] = useState<string[]>([]);
   const [loggedId, setLoggedId] = useState<string | null>(null);
   const [range, setRange] = useState<RangeId>('30');
@@ -71,8 +71,9 @@ const Dashboard = () => {
     try {
       const result = await fetchPosts();
       setPosts(result.data);
-      setHasLoaded(true);
+      setLoadState('loaded');
     } catch (error) {
+      setLoadState((current) => (current === 'loading' ? 'failed' : current));
       setErrorMessage('Could not load your moods. Please refresh the page.');
     }
   };
@@ -171,6 +172,10 @@ const Dashboard = () => {
   const justLogged = posts.find((post) => post._id === loggedId);
   const latestPost: Post | undefined = justLogged ?? posts[0];
 
+  // Shown in place of moods until there are some, so nobody thinks theirs are gone
+  const isWaiting = loadState !== 'loaded' && !posts.length;
+  const waitingText = loadState === 'failed' ? 'Your moods could not be loaded.' : 'Loading your moods...';
+
   // Lifecycle
   useEffect(() => {
     if (!isLoading && !user) {
@@ -207,25 +212,23 @@ const Dashboard = () => {
         </div>
 
         <div className='flex flex-col gap-[0.875rem] md:gap-[1.25rem] min-w-0'>
-          {hasLoaded &&
-            <div className={showOn('log')}>
-              <Panel titleRef={loggedTitle} title={justLogged ? 'Just logged' : 'Latest mood'} color='bg-chartreuse'>
-                {latestPost ?
-                  <JustLogged
-                    key={latestPost._id}
-                    post={latestPost}
-                    isFavorite={favorites.includes(latestPost.name)}
-                    onUpdate={updateDetails}
-                    onDelete={(postId) => deleteUserPost(postId, loggedTitle)}
-                    onToggleFavorite={toggleFavorite}
-                  /> :
-                  <p>Pick a mood to save it. You can add a note after.</p>
-                }
-              </Panel>
-            </div>
-          }
+          <div className={showOn('log')}>
+            <Panel titleRef={loggedTitle} title={justLogged ? 'Just logged' : 'Latest mood'} color='bg-chartreuse'>
+              {latestPost ?
+                <JustLogged
+                  key={latestPost._id}
+                  post={latestPost}
+                  isFavorite={favorites.includes(latestPost.name)}
+                  onUpdate={updateDetails}
+                  onDelete={(postId) => deleteUserPost(postId, loggedTitle)}
+                  onToggleFavorite={toggleFavorite}
+                /> :
+                <p>{isWaiting ? waitingText : 'Pick a mood to save it. You can add a note after.'}</p>
+              }
+            </Panel>
+          </div>
           <div className={showOn('stats')}>
-            <StatTiles streak={stats.streak} topFeeling={stats.topFeeling} />
+            <StatTiles streak={isWaiting ? null : stats.streak} topFeeling={stats.topFeeling} />
           </div>
           <div className={showOn('history', 'stats')}>
             <Filters range={range} setRange={changeRange} feeling={feeling} setFeeling={changeFeeling} />
@@ -237,7 +240,7 @@ const Dashboard = () => {
             <Panel title='Share of feelings' color='bg-purple'>
               {stats.total ?
                 <FeelingDonut counts={stats.counts} total={stats.total} /> :
-                <p>No moods in this date range.</p>
+                <p>{isWaiting ? waitingText : 'No moods in this date range.'}</p>
               }
             </Panel>
           </div>
@@ -248,7 +251,7 @@ const Dashboard = () => {
         <Panel titleRef={historyTitle} title='History' color='bg-orange'>
           {stats.shown.length ?
             <UserPosts key={`${range}-${feeling}`} posts={stats.shown} deletePost={(postId) => deleteUserPost(postId, historyTitle)} /> :
-            <p>{posts.length ? 'No moods match these filters.' : 'Your moods will show up here.'}</p>
+            <p>{isWaiting ? waitingText : posts.length ? 'No moods match these filters.' : 'Your moods will show up here.'}</p>
           }
         </Panel>
       </div>

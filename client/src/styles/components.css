@@ -1,5 +1,5 @@
 .btn {
-  @apply py-[0.5rem] px-[1rem] border-black border-[3px] rounded-none transition-all-300 font-tertiary font-[500];
+  @apply py-[0.5rem] px-[1rem] border-black border-[3px] rounded-none transition-all-300 font-tertiary font-[500] text-[1rem] leading-[1.5] text-center no-underline inline-block align-middle select-none disabled:opacity-65;
 }
 
 .btn.red {
@@ -98,11 +98,6 @@
 
 .stat-tile {
   @apply border-thick flex-1 min-w-0 px-[0.75rem] py-[0.625rem] md:px-[1rem] md:py-[0.875rem];
-}
-
-/* Bootstrap removes the outline from .btn, so it is set again here */
-.btn:focus-visible {
-  @apply outline-[3px] outline-offset-2 outline-black;
 }
 
 /* Black doesn't show on the black header */

@@ -2,13 +2,14 @@ import React from 'react';
 import type { Feeling } from '@/types';
 
 interface StatTilesProps {
-  streak: number;
+  /** Null until the moods have loaded */
+  streak: number | null;
   topFeeling: Feeling | null;
 }
 
 const StatTiles = ({ streak, topFeeling }: StatTilesProps) => {
   const tiles = [
-    { label: 'day streak', value: streak, style: 'bg-hot-pink rotate-[-1deg]' },
+    { label: 'day streak', value: streak ?? '–', style: 'bg-hot-pink rotate-[-1deg]' },
     {
       label: 'most felt',
       value: topFeeling ? <><span aria-hidden='true'>{topFeeling.emoji}</span><span className='max-md:sr-only'> {topFeeling.label}</span></> : '–',

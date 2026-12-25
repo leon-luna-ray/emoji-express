@@ -1,5 +1,5 @@
 import React, { useState, type ChangeEvent, type SubmitEvent } from 'react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { getErrorMessage, loginUser } from '@/lib/api';
 import { useAuth } from '@/contexts/AuthContext';
 import { usePageTitle } from '@/hooks/usePageTitle';
@@ -11,6 +11,11 @@ const Login = () => {
     const { logIn } = useAuth();
     // Passed along by the signup page
     const signupMessage: string | undefined = useLocation().state?.message;
+    // Added when a login runs out, see lib/api
+    const isExpired = useSearchParams()[0].has('expired');
+    const defaultIntro = isExpired
+        ? 'Your login has expired. Please log in again.'
+        : 'Welcome back. How are you feeling today?';
 
     // State
     const [formData, setFormData] = useState({
@@ -47,7 +52,7 @@ const Login = () => {
         <AuthCard
             title='Login'
             color='bg-electric-blue'
-            intro={signupMessage || 'Welcome back. How are you feeling today?'}
+            intro={signupMessage || defaultIntro}
             errorMessage={errorMessage}
         >
             <form onSubmit={handleSubmit} className='flex-col-1'>

@@ -36,3 +36,8 @@ it("shows the server's message and lets the user try again", async () => {
   expect(await screen.findByRole('alert')).toHaveTextContent('Authentication failed');
   expect(screen.getByRole('button', { name: 'Login' })).toBeEnabled();
 });
+
+it('explains why an expired login ended', () => {
+  renderPage('/login?expired');
+  expect(screen.getByText(/your login has expired/i)).toBeInTheDocument();
+});
