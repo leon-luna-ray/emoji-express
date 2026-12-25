@@ -44,7 +44,7 @@ const Signup = () => {
             alert(response.data.message)
             navigate('/login')
         } catch (error) {
-            alert(error.response?.data?.error);
+            alert(error.response?.data?.error || 'Signup failed. Could not reach the server, please try again.');
         }
     };
 
