@@ -1,6 +1,10 @@
 # Emoji Express
 
 [![Fly Deploy](https://github.com/leon-luna-ray/emoji-express/actions/workflows/fly-deploy.yml/badge.svg?branch=main)](https://github.com/leon-luna-ray/emoji-express/actions/workflows/fly-deploy.yml)
+[![Website](https://img.shields.io/website?url=https%3A%2F%2Femoji-express.rayluna.dev&label=website)](https://emoji-express.rayluna.dev/)
+[![Last commit](https://img.shields.io/github/last-commit/leon-luna-ray/emoji-express/main)](https://github.com/leon-luna-ray/emoji-express/commits/main)
+[![Node version](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fleon-luna-ray%2Femoji-express%2Fmain%2Fpackage.json&query=%24.engines.node&label=node&color=339933)](./package.json)
+[![License: MIT](https://img.shields.io/badge/license-MIT-yellow)](https://opensource.org/licenses/MIT)
 
 A mood tracker: tap an emoji to record how you feel and look back on your history.
 
