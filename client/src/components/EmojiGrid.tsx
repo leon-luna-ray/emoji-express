@@ -42,6 +42,8 @@ const EmojiGrid = ({ favorites, isExpanded, setExpanded, onSelect }: EmojiGridPr
     return group === 'all' || feeling.id === group;
   });
 
+  const resultCount = `${matches.length} ${matches.length === 1 ? 'mood' : 'moods'} found`;
+
   const toggleExpanded = () => {
     setExpanded(!isExpanded);
     setGroup('all');
@@ -75,6 +77,7 @@ const EmojiGrid = ({ favorites, isExpanded, setExpanded, onSelect }: EmojiGridPr
           onChange={(e) => setSearch(e.target.value)}
           className='mt-1 p-2 w-full border-regular bg-white'
         />
+        <p role='status' className='sr-only'>{query ? resultCount : ''}</p>
       </div>
 
       {!query &&
@@ -91,19 +94,20 @@ const EmojiGrid = ({ favorites, isExpanded, setExpanded, onSelect }: EmojiGridPr
         </div>
       }
 
-      {/* Slides open. The negative margin hides the panel's gap while closed. */}
+      {/* Slides open. The negative margin hides the panel's gap while closed.
+          The 5px paddings leave room for focus outlines. */}
       <div
         inert={!showAll}
         className={`grid mt-[-1rem] motion-safe:transition-[grid-template-rows,opacity] motion-safe:duration-500 ease-in-out ${showAll ? 'grid-rows-[1fr]' : 'grid-rows-[0fr] opacity-0'}`}
       >
-        <div className='min-h-0 overflow-hidden'>
-          <div className='flex-col-1 pt-[1rem]'>
+        <div className='min-h-0 overflow-hidden px-[5px] mx-[-5px]'>
+          <div className='flex-col-1 pt-[1rem] pb-[5px]'>
             {!query &&
               <FilterButtons label='Mood group' options={groups} selected={group} onSelect={setGroup} />
             }
             {matches.length ?
               <div
-                className={`grid grid-cols-3 sm:max-lg:grid-cols-6 lg:grid-cols-[repeat(auto-fill,minmax(5.5rem,1fr))] auto-rows-max gap-[0.5rem] max-h-[20rem] overflow-y-auto ${isExpanded ? 'lg:max-h-none lg:overflow-visible' : ''}`}
+                className={`grid grid-cols-3 sm:max-lg:grid-cols-6 lg:grid-cols-[repeat(auto-fill,minmax(5.5rem,1fr))] auto-rows-max gap-[0.5rem] p-[5px] m-[-5px] max-h-[20rem] overflow-y-auto ${isExpanded ? 'lg:max-h-none lg:overflow-visible' : ''}`}
               >
                 {matches.map((emoji) => (
                   <EmojiBtn key={emoji.name} emoji={emoji} variant='compact' onSelect={onSelect} />

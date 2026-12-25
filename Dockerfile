@@ -29,7 +29,7 @@ ENV NODE_ENV=production
 WORKDIR /app
 
 COPY --from=deps /app/node_modules ./node_modules
-COPY package.json index.ts env.ts ./
+COPY package.json index.ts app.ts env.ts ./
 COPY middleware ./middleware
 COPY models ./models
 COPY routes ./routes

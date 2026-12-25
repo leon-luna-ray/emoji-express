@@ -10,7 +10,19 @@ A mood tracker: tap an emoji to record how you feel and look back on your histor
 
 [🚀 https://emoji-express.rayluna.dev/](https://emoji-express.rayluna.dev/)
 
-![Emoji Express](./client/assets/v4.png)
+![Dashboard with the mood picker, the latest mood, a streak and charts of feelings](./client/assets/dashboard.png)
+
+## Screenshots
+
+### Home
+
+![Home page with links to sign up, log in or try the demo](./client/assets/home.png)
+
+### On a phone
+
+| Log | History | Stats |
+|---|---|---|
+| ![Log tab with favorite moods to tap](./client/assets/phone-log.png) | ![History tab with filters and past moods](./client/assets/phone-history.png) | ![Stats tab with a streak and feeling charts](./client/assets/phone-stats.png) |
 
 ## Features
 
@@ -38,7 +50,14 @@ docker compose up --build
 | Stop | `docker compose down` |
 | Stop and erase the local database | `docker compose down -v` |
 | Pick up dependency changes | `docker compose up --build -V` |
+| Run tests | `pnpm test`, in the root and in `client/` (run `pnpm install` in each first) |
 | Check types | `pnpm typecheck`, in the root and in `client/` (run `pnpm install` in each first) |
+
+## Tests
+
+Tests use [Vitest](https://vitest.dev/). The server tests send real requests to the API with a temporary in-memory MongoDB, so they never touch your database. MongoDB is downloaded the first time they run. Use `pnpm test:watch` to rerun them as you work.
+
+Pushing to `main` deploys the app only if the type checks and all tests pass.
 
 ## Technologies
 

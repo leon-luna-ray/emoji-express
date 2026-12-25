@@ -1,10 +1,13 @@
-import React, { useState, type ChangeEvent, type SubmitEvent } from 'react';
+import React, { useRef, useState, type ChangeEvent, type SubmitEvent } from 'react';
 import { useNavigate, Link } from "react-router-dom";
 import { createNewUser, getErrorMessage } from '@/lib/api'
+import { usePageTitle } from '@/hooks/usePageTitle';
 import AuthCard from '@/components/AuthCard';
 
 const Signup = () => {
     const navigate = useNavigate();
+    usePageTitle('Signup');
+    const passwordInput = useRef<HTMLInputElement>(null);
 
     // State
     const [formData, setFormData] = useState({
@@ -13,6 +16,7 @@ const Signup = () => {
         confirmPassword: '',
     });
     const [errorMessage, setErrorMessage] = useState('');
+    const [isMismatch, setMismatch] = useState(false);
     const [isSubmitting, setSubmitting] = useState(false);
 
     // Methods
@@ -25,9 +29,12 @@ const Signup = () => {
     const handleSubmit = async (e: SubmitEvent) => {
         e.preventDefault();
         setErrorMessage('');
+        setMismatch(false);
 
         if (formData.password !== formData.confirmPassword) {
             setErrorMessage('Passwords do not match');
+            setMismatch(true);
+            passwordInput.current?.focus();
             setFormData({
                 ...formData,
                 password: '',
@@ -45,6 +52,8 @@ const Signup = () => {
             setSubmitting(false);
         }
     };
+
+    const mismatchProps = isMismatch ? { 'aria-invalid': true, 'aria-describedby': 'form-error' } : {};
 
     return (
         <AuthCard
@@ -73,6 +82,8 @@ const Signup = () => {
                         type="password"
                         id="password"
                         name="password"
+                        ref={passwordInput}
+                        {...mismatchProps}
                         autoComplete="new-password"
                         minLength={8}
                         value={formData.password}
@@ -87,6 +98,7 @@ const Signup = () => {
                         type="password"
                         id="confirmPassword"
                         name="confirmPassword"
+                        {...mismatchProps}
                         autoComplete="new-password"
                         minLength={8}
                         value={formData.confirmPassword}

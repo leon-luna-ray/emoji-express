@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo, useRef } from 'react';
+import React, { useState, useEffect, useMemo, useRef, type RefObject } from 'react';
 import { useNavigate } from 'react-router-dom'
 import {
   fetchPosts,
@@ -16,6 +16,8 @@ import {
 } from '@/lib/stats';
 import { useAuth } from '@/contexts/AuthContext'
 import { useLocalStorage } from '@/hooks/useStorage';
+import { usePageTitle } from '@/hooks/usePageTitle';
+import { useStatusMessage } from '@/hooks/useStatusMessage';
 import type { FeelingFilter, Mood, Option, Post, PostChanges, RangeId } from '@/types';
 
 import EmojiGrid from '@/components/EmojiGrid';
@@ -38,11 +40,12 @@ const TABS: Option<TabId>[] = [
 
 const Dashboard = () => {
   const navigate = useNavigate();
+  usePageTitle('Dashboard');
 
   // State
   const { user, isLoading } = useAuth();
   const [posts, setPosts] = useState<Post[]>([]); // newest first
-  const [hasLoaded, setHasLoaded] = useState(false);
+  const [loadState, setLoadState] = useState<'loading' | 'loaded' | 'failed'>('loading');
   const [favorites, setFavorites] = useState<string[]>([]);
   const [loggedId, setLoggedId] = useState<string | null>(null);
   const [range, setRange] = useState<RangeId>('30');
@@ -50,6 +53,11 @@ const Dashboard = () => {
   const [tab, setTab] = useState<TabId>('log');
   const [isExpanded, setExpanded] = useLocalStorage('moodsExpanded', false);
   const [errorMessage, setErrorMessage] = useState('');
+  const { statusMessage, announce } = useStatusMessage();
+
+  // Focused when the button that was used goes away
+  const loggedTitle = useRef<HTMLHeadingElement>(null);
+  const historyTitle = useRef<HTMLHeadingElement>(null);
 
   // Changes are sent one at a time, so quick taps are saved in order
   const saveQueue = useRef<Promise<void>>(Promise.resolve());
@@ -63,8 +71,9 @@ const Dashboard = () => {
     try {
       const result = await fetchPosts();
       setPosts(result.data);
-      setHasLoaded(true);
+      setLoadState('loaded');
     } catch (error) {
+      setLoadState((current) => (current === 'loading' ? 'failed' : current));
       setErrorMessage('Could not load your moods. Please refresh the page.');
     }
   };
@@ -83,6 +92,7 @@ const Dashboard = () => {
       const { data } = await createPost({ name, secondary, type, level, emoji });
       setPosts((current) => [data, ...current]);
       setLoggedId(data._id);
+      announce(`${data.name} logged`);
     } catch (error) {
       setErrorMessage(`Could not save "${name}". Please try again.`);
     }
@@ -104,13 +114,15 @@ const Dashboard = () => {
     });
   };
 
-  const deleteUserPost = async (postId: string) => {
+  const deleteUserPost = async (postId: string, title: RefObject<HTMLHeadingElement | null>) => {
     if (!confirm('Are you sure you want to delete this post?')) return;
 
     setErrorMessage('');
     try {
       await deletePost(postId);
       setPosts((current) => current.filter((post) => post._id !== postId));
+      announce('Mood deleted');
+      title.current?.focus();
     } catch (error) {
       setErrorMessage('Could not delete the mood. Please try again.');
     }
@@ -133,6 +145,14 @@ const Dashboard = () => {
     });
   };
 
+  const changeFilters = (newRange: RangeId, newFeeling: FeelingFilter) => {
+    setRange(newRange);
+    setFeeling(newFeeling);
+    announce(`Moods in history: ${filterByFeeling(filterByRange(posts, newRange), newFeeling).length}`);
+  };
+  const changeRange = (newRange: RangeId) => changeFilters(newRange, feeling);
+  const changeFeeling = (newFeeling: FeelingFilter) => changeFilters(range, newFeeling);
+
   // Derived
   const stats = useMemo(() => {
     const inRange = filterByRange(posts, range);
@@ -151,6 +171,10 @@ const Dashboard = () => {
   // The mood just logged, or the newest one after a page load
   const justLogged = posts.find((post) => post._id === loggedId);
   const latestPost: Post | undefined = justLogged ?? posts[0];
+
+  // Shown in place of moods until there are some, so nobody thinks theirs are gone
+  const isWaiting = loadState !== 'loaded' && !posts.length;
+  const waitingText = loadState === 'failed' ? 'Your moods could not be loaded.' : 'Loading your moods...';
 
   // Lifecycle
   useEffect(() => {
@@ -175,6 +199,7 @@ const Dashboard = () => {
   return (
     <div className='flex flex-col gap-[0.875rem] md:gap-[1.25rem] p-[0.875rem] md:p-[1.25rem]'>
       <h1 className='sr-only'>Dashboard</h1>
+      {statusMessage}
       <Tabs tabs={TABS} selected={tab} onSelect={setTab} />
 
       {errorMessage &&
@@ -187,37 +212,35 @@ const Dashboard = () => {
         </div>
 
         <div className='flex flex-col gap-[0.875rem] md:gap-[1.25rem] min-w-0'>
-          {hasLoaded &&
-            <div className={showOn('log')}>
-              <Panel title={justLogged ? 'Just logged' : 'Latest mood'} color='bg-chartreuse'>
-                {latestPost ?
-                  <JustLogged
-                    key={latestPost._id}
-                    post={latestPost}
-                    isFavorite={favorites.includes(latestPost.name)}
-                    onUpdate={updateDetails}
-                    onDelete={deleteUserPost}
-                    onToggleFavorite={toggleFavorite}
-                  /> :
-                  <p>Pick a mood to save it. You can add a note after.</p>
-                }
-              </Panel>
-            </div>
-          }
+          <div className={showOn('log')}>
+            <Panel titleRef={loggedTitle} title={justLogged ? 'Just logged' : 'Latest mood'} color='bg-chartreuse'>
+              {latestPost ?
+                <JustLogged
+                  key={latestPost._id}
+                  post={latestPost}
+                  isFavorite={favorites.includes(latestPost.name)}
+                  onUpdate={updateDetails}
+                  onDelete={(postId) => deleteUserPost(postId, loggedTitle)}
+                  onToggleFavorite={toggleFavorite}
+                /> :
+                <p>{isWaiting ? waitingText : 'Pick a mood to save it. You can add a note after.'}</p>
+              }
+            </Panel>
+          </div>
           <div className={showOn('stats')}>
-            <StatTiles streak={stats.streak} topFeeling={stats.topFeeling} />
+            <StatTiles streak={isWaiting ? null : stats.streak} topFeeling={stats.topFeeling} />
           </div>
           <div className={showOn('history', 'stats')}>
-            <Filters range={range} setRange={setRange} feeling={feeling} setFeeling={setFeeling} />
+            <Filters range={range} setRange={changeRange} feeling={feeling} setFeeling={changeFeeling} />
           </div>
           <div className={`grid grid-cols-[repeat(auto-fit,minmax(min(26rem,100%),1fr))] gap-[0.875rem] md:gap-[1.25rem] ${showOn('stats')}`}>
             <Panel title='Moods by feeling' color='bg-hot-pink'>
-              <FeelingBars counts={stats.counts} selected={feeling} onSelect={setFeeling} />
+              <FeelingBars counts={stats.counts} selected={feeling} onSelect={changeFeeling} />
             </Panel>
             <Panel title='Share of feelings' color='bg-purple'>
               {stats.total ?
                 <FeelingDonut counts={stats.counts} total={stats.total} /> :
-                <p>No moods in this date range.</p>
+                <p>{isWaiting ? waitingText : 'No moods in this date range.'}</p>
               }
             </Panel>
           </div>
@@ -225,10 +248,10 @@ const Dashboard = () => {
       </div>
 
       <div className={showOn('history')}>
-        <Panel title='History' color='bg-orange'>
+        <Panel titleRef={historyTitle} title='History' color='bg-orange'>
           {stats.shown.length ?
-            <UserPosts key={`${range}-${feeling}`} posts={stats.shown} deletePost={deleteUserPost} /> :
-            <p>{posts.length ? 'No moods match these filters.' : 'Your moods will show up here.'}</p>
+            <UserPosts key={`${range}-${feeling}`} posts={stats.shown} deletePost={(postId) => deleteUserPost(postId, historyTitle)} /> :
+            <p>{isWaiting ? waitingText : posts.length ? 'No moods match these filters.' : 'Your moods will show up here.'}</p>
           }
         </Panel>
       </div>

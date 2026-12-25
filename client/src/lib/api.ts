@@ -6,12 +6,13 @@ const baseURL = import.meta.env.VITE_BASE_API_URL || '/api/v1';
 // Client for endpoints that require a logged-in user
 const authApi = axios.create({ baseURL });
 
-// Logins last an hour, so send the user back to login when theirs has expired
+// Logins last an hour, so send the user back to login when theirs has expired.
+// The login page explains why.
 authApi.interceptors.response.use(
   (response) => response,
   (error) => {
     if (error.response?.status === 401) {
-      window.location.assign('/login');
+      window.location.assign('/login?expired');
     }
     return Promise.reject(error);
   }

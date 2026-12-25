@@ -42,7 +42,7 @@ const FeelingDonut = ({ counts, total }: FeelingDonutProps) => {
           <span className='font-tertiary text-[0.8125rem]'>{total === 1 ? 'mood' : 'moods'}</span>
         </div>
       </div>
-      <ul className='flex-[1_1_10rem] flex flex-col gap-[0.375rem] font-tertiary font-[600] text-[0.875rem]'>
+      <ul role='list' className='flex-[1_1_10rem] flex flex-col gap-[0.375rem] font-tertiary font-[600] text-[0.875rem]'>
         {counts.map(({ id, label, bg, share }) => (
           <li key={id} className='flex items-center gap-[0.5rem]'>
             <span className={`w-[14px] h-[14px] border-black border-[2px] ${bg}`} />

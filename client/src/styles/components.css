@@ -1,5 +1,5 @@
 .btn {
-  @apply py-[0.5rem] px-[1rem] border-black border-[3px] rounded-none transition-all-300 font-tertiary font-[500];
+  @apply py-[0.5rem] px-[1rem] border-black border-[3px] rounded-none transition-all-300 font-tertiary font-[500] text-[1rem] leading-[1.5] text-center no-underline inline-block align-middle select-none disabled:opacity-65;
 }
 
 .btn.red {
@@ -43,7 +43,7 @@
 }
 
 .emoji-card {
-  @apply text-center hover:cursor-pointer border-black border-[3px] py-[1rem] transition-transform duration-200 hover:scale-105 hover:rotate-0 flex flex-col items-center gap-[0.375rem] min-w-0;
+  @apply text-center hover:cursor-pointer border-black border-[3px] py-[1rem] motion-safe:transition-transform motion-safe:duration-200 motion-safe:hover:scale-105 motion-safe:hover:rotate-0 flex flex-col items-center gap-[0.375rem] min-w-0;
 }
 
 .emoji-card .emoji {
@@ -73,36 +73,47 @@
 
 /* Each card in a row leans a little differently */
 .emoji-card.tilted:nth-child(6n + 1) {
-  @apply md:rotate-[-3deg] md:hover:rotate-0;
+  @apply md:rotate-[-3deg] motion-safe:md:hover:rotate-0;
 }
 
 .emoji-card.tilted:nth-child(6n + 2) {
-  @apply md:rotate-[2deg] md:hover:rotate-0;
+  @apply md:rotate-[2deg] motion-safe:md:hover:rotate-0;
 }
 
 .emoji-card.tilted:nth-child(6n + 3) {
-  @apply md:rotate-[-1deg] md:hover:rotate-0;
+  @apply md:rotate-[-1deg] motion-safe:md:hover:rotate-0;
 }
 
 .emoji-card.tilted:nth-child(6n + 4) {
-  @apply md:rotate-[4deg] md:hover:rotate-0;
+  @apply md:rotate-[4deg] motion-safe:md:hover:rotate-0;
 }
 
 .emoji-card.tilted:nth-child(6n + 5) {
-  @apply md:rotate-[-2deg] md:hover:rotate-0;
+  @apply md:rotate-[-2deg] motion-safe:md:hover:rotate-0;
 }
 
 .emoji-card.tilted:nth-child(6n + 6) {
-  @apply md:rotate-[1deg] md:hover:rotate-0;
+  @apply md:rotate-[1deg] motion-safe:md:hover:rotate-0;
 }
 
 .stat-tile {
   @apply border-thick flex-1 min-w-0 px-[0.75rem] py-[0.625rem] md:px-[1rem] md:py-[0.875rem];
 }
 
-.btn:focus-visible,
-.emoji-card:focus-visible {
-  @apply outline-[3px] outline-offset-2 outline-black;
+/* Black doesn't show on the black header */
+header .btn:focus-visible,
+header a:focus-visible,
+.skip-link:focus-visible {
+  @apply outline-yellow;
+}
+
+/* Off screen until it is focused */
+.skip-link {
+  @apply absolute left-[1rem] top-[-10rem] z-10;
+}
+
+.skip-link:focus {
+  @apply top-[1rem];
 }
 
 /* A link that looks like a button */
