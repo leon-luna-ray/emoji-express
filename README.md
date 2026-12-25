@@ -38,9 +38,11 @@ docker compose up --build
 | Stop | `docker compose down` |
 | Stop and erase the local database | `docker compose down -v` |
 | Pick up dependency changes | `docker compose up --build -V` |
+| Check types | `pnpm typecheck`, in the root and in `client/` (run `pnpm install` in each first) |
 
 ## Technologies
 
+- TypeScript
 - React.js
 - Tailwind CSS
 - Vite.js

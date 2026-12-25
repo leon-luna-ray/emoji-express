@@ -15,8 +15,7 @@ services:
       context: .
       dockerfile: Dockerfile.dev
     init: true
-    # Ignore client/ so frontend edits don't restart the server.
-    command: ["./node_modules/.bin/nodemon", "--ignore", "client/", "index.mjs"]
+    command: ["node", "--watch", "index.ts"]
     # These take priority over .env, so the remote database is never used here.
     environment:
       MONGODB_URI: mongodb://mongo:27017
