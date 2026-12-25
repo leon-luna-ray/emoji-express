@@ -1,49 +1,24 @@
 # Emoji Express
 
-## Description
+[![Fly Deploy](https://github.com/leon-luna-ray/emoji-express/actions/workflows/fly-deploy.yml/badge.svg?branch=main)](https://github.com/leon-luna-ray/emoji-express/actions/workflows/fly-deploy.yml)
 
-A mood tracking app using emojis. The app will let the user click on how they're feeling and store a record of each emoji.
+A mood tracker: tap an emoji to record how you feel and look back on your history.
 
-This is a full-stack MERN application with user authentication. Users can create an account to store and view their posts from anywhere.
+[🚀 https://emoji-express.rayluna.dev/](https://emoji-express.rayluna.dev/)
 
+![Emoji Express](./client/assets/v4.png)
 
-[🚀 https://emoji-express.fly.dev/](https://emoji-express.fly.dev/)
+## Features
 
-![Fly Deploy](https://github.com/leon-luna-ray/emoji-express/actions/workflows/fly-deploy.yml/badge.svg)
-![GitHub last commit](https://img.shields.io/github/last-commit/leon-luna-ray/emoji-express)
-## Table of Contents
+- **One-tap moods:** pick from 24 emojis, and your choice is saved right away.
+- **History:** see your past moods with the date and time, newest first, and delete any you don't want.
+- **Accounts:** sign up with an email and password to see your moods on any device.
 
-- [Image](#image)
-- [Technologies](#technologies)
-- [Known-Bugs](#known-bugs)
-- [Next-Steps](#next-steps)
-- [License](#license)
-- [Contact](#contact)
-- [Links](#links)
+Moods are stored in MongoDB and are only available to the account that saved them. Logins last an hour.
 
+## Setup
 
-## Technologies
-
-### Language
-- JavaScript
-
-### Frontend
-- React.js
-- CSS3
-- HTML5
-- Tailwind CSS
-- Vite.js
-
-### Backend
-- Express.js
-- Node.js
-- Fly.io
-- MongoDB
-- Docker
-
-## Run locally with Docker
-
-Starts the client, the server, and a local MongoDB with hot reload. No `.env` file is needed.
+You need [Docker](https://docs.docker.com/get-docker/). This starts the client, the server and a local MongoDB with hot reload. No `.env` file is needed.
 
 ```sh
 docker compose up --build
@@ -58,25 +33,31 @@ docker compose up --build
 | Stop and erase the local database | `docker compose down -v` |
 | Pick up dependency changes | `docker compose up --build -V` |
 
-### Images
-![Screenshot 1](./client/assets/v4.png)
+## Technologies
+
+- React
+- Vite
+- Tailwind CSS
+- Node.js and Express
+- MongoDB and Mongoose
+- Docker
+- Fly.io
+- GitHub Actions
+
+## Links
+
+- URL: [https://emoji-express.rayluna.dev/](https://emoji-express.rayluna.dev/)
+- App: [https://emoji-express.fly.dev/](https://emoji-express.fly.dev/)
+- Repo: [https://github.com/leon-luna-ray/emoji-express](https://github.com/leon-luna-ray/emoji-express)
 
 ## License
 
-This project is licensed under the [MIT](https://opensource.org/licenses/MIT) license.
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+[MIT](https://opensource.org/licenses/MIT)
 
 ## Contact
 
 Author: Ray Luna
 
-If you have any questions about the repo, open an issue or contact me directly at:
-
 - E-Mail: leon.luna.ray@gmail.com
 - GitHub: [leon-luna-ray](https://github.com/leon-luna-ray)
-
-## Links
-
-- [Deployed Project](https://emoji-express.fly.dev/)
-
-- [Project Repository](https://github.com/leon-luna-ray/emoji-express/)
+- Website: [https://www.rayluna.dev/](https://www.rayluna.dev/)
