@@ -41,6 +41,23 @@ This is a full-stack MERN application with user authentication. Users can create
 - MongoDB
 - Docker
 
+## Run locally with Docker
+
+Starts the client, the server, and a local MongoDB with hot reload. No `.env` file is needed.
+
+```sh
+docker compose up --build
+```
+
+- App: http://localhost:5173
+- API: http://localhost:8090/api/v1
+
+| Task | Command |
+|---|---|
+| Stop | `docker compose down` |
+| Stop and erase the local database | `docker compose down -v` |
+| Pick up dependency changes | `docker compose up --build -V` |
+
 ### Images
 ![Screenshot 1](./client/assets/v4.png)
 

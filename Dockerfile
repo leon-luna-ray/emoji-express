@@ -1,7 +1,6 @@
-FROM node:22-slim
+FROM node:26-slim
 
-RUN corepack enable
-RUN corepack prepare pnpm@latest --activate
+RUN npm install -g pnpm@12.30.1
 
 WORKDIR /app
 
@@ -21,4 +20,4 @@ WORKDIR /app
 
 EXPOSE 3000
 
-CMD ["pnpm", "start"]
+CMD ["node", "index.mjs"]

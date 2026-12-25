@@ -4,26 +4,20 @@
   "private": true,
   "homepage": "https://leon-luna-ray.github.io",
   "dependencies": {
-    "@tailwindcss/vite": "^4.1.11",
-    "@vitejs/plugin-react": "^5.0.0",
-    "axios": "^1.4.0",
+    "@tailwindcss/vite": "^4.3.5",
+    "@vitejs/plugin-react": "^6.4.0",
+    "axios": "^1.23.0",
     "jwt-decode": "^4.0.0",
-    "react": "^19.1.1",
-    "react-dom": "^19.1.1",
-    "react-router-dom": "^7.8.1",
-    "react-scripts": "^5.0.1",
-    "vite-plugin-svgr": "^4.3.0"
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-router-dom": "^7.18.8",
+    "uuid": "^14.0.3",
+    "vite-plugin-svgr": "^5.2.0"
   },
   "scripts": {
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview"
-  },
-  "eslintConfig": {
-    "extends": [
-      "react-app",
-      "react-app/jest"
-    ]
   },
   "browserslist": {
     "production": [
@@ -38,7 +32,7 @@
     ]
   },
   "devDependencies": {
-    "tailwindcss": "^4.1.11",
-    "vite": "^7.1.2"
+    "tailwindcss": "^4.3.5",
+    "vite": "^8.4.6"
   }
 }
