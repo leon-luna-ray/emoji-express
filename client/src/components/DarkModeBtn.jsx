@@ -1,5 +1,5 @@
 import React from 'react';
-import useDarkMode from '../hooks/useDarkMode';
+import useDarkMode from '@/hooks/useDarkMode';
 
 const DarkModeBtn = () => {
   const [darkMode, setDarkMode] = useDarkMode();

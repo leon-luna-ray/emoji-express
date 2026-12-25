@@ -35,12 +35,41 @@ export const createPost = async (newPost) => {
     throw error;
   }
 };
+export const updatePost = async (postId, changes) => {
+  try {
+    const response = await authApi.patch(`/posts/${postId}`, changes);
+    return response;
+  } catch (error) {
+    console.error('Error updating post:', error);
+    throw error;
+  }
+};
 export const deletePost = async (postId) => {
   try {
     const response = await authApi.delete(`/posts/${postId}`);
     return response;
   } catch (error) {
     console.error('Error deleting post:', error);
+    throw error;
+  }
+};
+
+// Favorites
+export const fetchFavorites = async () => {
+  try {
+    const response = await authApi.get('/user/favorites');
+    return response.data.favorites;
+  } catch (error) {
+    console.error('Error fetching favorites:', error);
+    throw error;
+  }
+};
+export const saveFavorites = async (favorites) => {
+  try {
+    const response = await authApi.put('/user/favorites', { favorites });
+    return response.data.favorites;
+  } catch (error) {
+    console.error('Error saving favorites:', error);
     throw error;
   }
 };

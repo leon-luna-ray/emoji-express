@@ -15,49 +15,92 @@
 }
 
 .logo-text {
-  @apply text-[2rem] font-medium font-primary no-underline !text-yellow-300 flex flex-col [&_p]:leading-[100%];
+  @apply text-[2rem] font-medium font-primary no-underline !text-yellow flex flex-col [&_p]:leading-[100%];
+}
+
+.btn.plain {
+  @apply bg-white text-black hover:bg-black hover:text-white;
+}
+
+.btn.plain.selected {
+  @apply bg-black text-white;
+}
+
+.btn.small {
+  @apply px-[0.75rem] text-[0.875rem] whitespace-nowrap;
+}
+
+.panel {
+  @apply border-thick bg-white flex flex-col min-w-0;
+}
+
+.panel-header {
+  @apply flex items-center justify-between gap-[0.5rem] border-b-[4px] border-black px-[1rem] py-[0.75rem];
+}
+
+.panel-body {
+  @apply flex flex-1 flex-col gap-[1rem] p-[1rem];
 }
 
 .emoji-card {
-  @apply text-center hover:cursor-pointer border-black border-[3px] py-[1rem] transition-transform duration-200 hover:scale-105 hover:rotate-0;
+  @apply text-center hover:cursor-pointer border-black border-[3px] py-[1rem] transition-transform duration-200 hover:scale-105 hover:rotate-0 flex flex-col items-center gap-[0.375rem] min-w-0;
 }
 
-.emoji-card.primary {
-  @apply bg-hot-pink md:rotate-[-3deg] md:hover:rotate-0;
+.emoji-card .emoji {
+  @apply text-[2.75rem] leading-[100%] motion-safe:transition-[font-size] motion-safe:duration-500 ease-in-out;
 }
 
-.emoji-card.secondary {
-  @apply bg-electric-blue md:rotate-[2deg] md:hover:rotate-0;
+.emoji-card .emoji-name {
+  @apply font-tertiary uppercase leading-[115%] font-[600] text-[0.75rem];
 }
 
-.emoji-card.tertiary {
-  @apply bg-lime md:rotate-[-1deg] md:hover:rotate-0;
+.emoji-card.compact {
+  @apply py-[0.5rem] hover:scale-100;
 }
 
-.emoji-card.quaternary {
-  @apply bg-orange md:rotate-[4deg] md:hover:rotate-0;
+.emoji-card.compact .emoji {
+  @apply text-[1.875rem];
 }
 
-.emoji-card.quinary {
-  @apply bg-purple md:rotate-[-2deg] md:hover:rotate-0;
+/* Larger emojis while the mood panel is expanded */
+.moods-expanded .emoji-card .emoji {
+  @apply lg:text-[3.75rem];
 }
 
-.emoji-card.senary {
-  @apply bg-cyan md:rotate-[1deg] md:hover:rotate-0;
+.moods-expanded .emoji-card.compact .emoji {
+  @apply lg:text-[2.5rem];
 }
 
-.emoji-card.septenary {
-  @apply bg-magenta md:rotate-[-4deg] md:hover:rotate-0;
+/* Each card in a row leans a little differently */
+.emoji-card.tilted:nth-child(6n + 1) {
+  @apply md:rotate-[-3deg] md:hover:rotate-0;
 }
 
-.emoji-card.octonary {
-  @apply bg-coral md:rotate-[3deg] md:hover:rotate-0;
+.emoji-card.tilted:nth-child(6n + 2) {
+  @apply md:rotate-[2deg] md:hover:rotate-0;
 }
 
-.emoji-card.nonary {
-  @apply bg-royal-blue md:rotate-[-1.5deg] md:hover:rotate-0;
+.emoji-card.tilted:nth-child(6n + 3) {
+  @apply md:rotate-[-1deg] md:hover:rotate-0;
 }
 
-.emoji-card.denary {
-  @apply bg-chartreuse md:rotate-[2.5deg] md:hover:rotate-0;
+.emoji-card.tilted:nth-child(6n + 4) {
+  @apply md:rotate-[4deg] md:hover:rotate-0;
+}
+
+.emoji-card.tilted:nth-child(6n + 5) {
+  @apply md:rotate-[-2deg] md:hover:rotate-0;
+}
+
+.emoji-card.tilted:nth-child(6n + 6) {
+  @apply md:rotate-[1deg] md:hover:rotate-0;
+}
+
+.stat-tile {
+  @apply border-thick flex-1 min-w-0 px-[0.75rem] py-[0.625rem] md:px-[1rem] md:py-[0.875rem];
+}
+
+.btn:focus-visible,
+.emoji-card:focus-visible {
+  @apply outline-[3px] outline-offset-2 outline-black;
 }

@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useNavigate, Link } from "react-router-dom";
-import { createNewUser } from '../lib/api'
+import { createNewUser } from '@/lib/api'
 
 const Signup = () => {
     const navigate = useNavigate();
@@ -49,7 +49,7 @@ const Signup = () => {
     };
 
     return (
-        <div className='flex justify-center items-center bg-electric-blue border-thick'>
+        <div className='w-full max-w-[1024px] mx-auto flex justify-center items-center bg-electric-blue border-thick'>
             <div className="w-full md:w-[40%] text-black flex-col-1 widget-padding">
                 <div className="text-center flex-col-05">
                     <p className='font-primary'>EmojiEpxress</p>

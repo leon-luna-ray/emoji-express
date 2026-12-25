@@ -5,6 +5,28 @@ import { postWriteLimiter } from '../middleware/rateLimits.mjs';
 
 const router = express.Router();
 
+// Returns the details in the request, or null if there are none or one has the
+// wrong type. The model checks their values. A null intensity clears it.
+const getDetailChanges = ({ intensity, note, tags }) => {
+  const changes = {};
+
+  if (intensity !== undefined) {
+    if (intensity !== null && typeof intensity !== 'number') return null;
+    changes.intensity = intensity;
+  }
+  if (note !== undefined) {
+    if (typeof note !== 'string') return null;
+    changes.note = note;
+  }
+  if (tags !== undefined) {
+    if (!Array.isArray(tags)) return null;
+    if (!tags.every((tag) => typeof tag === 'string')) return null;
+    changes.tags = [...new Set(tags)];
+  }
+
+  return Object.keys(changes).length ? changes : null;
+};
+
 // The user always comes from the verified token, never from the request.
 router.use(authMiddleware);
 
@@ -13,7 +35,7 @@ router.get('/', async (req, res) => {
   try {
     const { userId } = req.userData;
 
-    const posts = await Post.find({ userId });
+    const posts = await Post.find({ userId }).sort({ createdAt: -1 });
     res.json(posts);
   } catch (error) {
     res.status(500).json({ error: 'Could not fetch posts' });
@@ -54,17 +76,35 @@ router.post('/', postWriteLimiter, async (req, res) => {
 });
 
 // PATCH
-// router.patch('/:id', async (req, res) => {
-//   try {
-//     const post = await Post.findByIdAndUpdate(req.params.id, req.body, {
-//       new: true,
-//     });
-//     if (!post) return res.status(404).json({ error: 'Post not found' });
-//     res.json(post);
-//   } catch (error) {
-//     res.status(500).json({ error: 'Could not update the post' });
-//   }
-// });
+// Only the optional details can change. The mood itself can't.
+router.patch('/:id', postWriteLimiter, async (req, res) => {
+  try {
+    const changes = getDetailChanges(req.body ?? {});
+    if (!changes) return res.status(400).json({ error: 'Invalid post' });
+
+    const post = await Post.findOne({
+      _id: req.params.id,
+      userId: req.userData.userId,
+    });
+
+    if (!post) {
+      return res.status(404).json({ error: 'Post not found' });
+    }
+
+    post.set(changes);
+    await post.save();
+    res.json(post);
+  } catch (error) {
+    if (error.name === 'ValidationError') {
+      return res.status(400).json({ error: 'Invalid post' });
+    }
+    if (error.name === 'CastError') {
+      return res.status(404).json({ error: 'Post not found' });
+    }
+    console.error('Error updating post:', error);
+    res.status(500).json({ error: 'Could not update the post' });
+  }
+});
 
 // DELETE
 router.delete('/:id', postWriteLimiter, async (req, res) => {

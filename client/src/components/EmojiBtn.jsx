@@ -1,33 +1,17 @@
 import React from 'react';
+import { getFeeling } from '@/lib/feelings';
 
-const EmojiBtn = ({ index, emoji, setCurrentEmoji }) => {
-  const colorMap = [
-    'primary',
-    'secondary',
-    'tertiary',
-    'quaternary',
-    'quinary',
-    'senary',
-    'septenary',
-    'octonary',
-    'nonary',
-    'denary',
-  ];
-  const bgColor = colorMap[index % colorMap.length];
-
-  return (
-    <div
-      id={emoji.name}
-      name={emoji.name}
-      className={`emoji-card  ${bgColor}`}
-      onClick={() => {
-        setCurrentEmoji(emoji);
-      }}
-    >
-      <h1 className='leading-[100%]'>{emoji.emoji}</h1>
-      <p className='emoji-name font-tertiary uppercase leading-[100%] font-[600] text-[1.25rem]'>{emoji.name}</p>
-    </div>
-  );
-};
+// `variant` is an extra emoji-card class: tilted or compact
+const EmojiBtn = ({ emoji, variant, onSelect }) => (
+  <button
+    type='button'
+    aria-label={`Log ${emoji.name}`}
+    className={`emoji-card ${variant} ${getFeeling(emoji).bg}`}
+    onClick={() => onSelect(emoji)}
+  >
+    <span className='emoji'>{emoji.emoji}</span>
+    <span className='emoji-name'>{emoji.name}</span>
+  </button>
+);
 
 export default EmojiBtn;

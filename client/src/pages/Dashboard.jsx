@@ -1,80 +1,153 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { useNavigate } from 'react-router-dom'
-import { fetchPosts, createPost, deletePost } from '../lib/api'
-import { useAuth } from '../contexts/AuthContext'
+import {
+  fetchPosts,
+  createPost,
+  updatePost,
+  deletePost,
+  fetchFavorites,
+  saveFavorites,
+} from '@/lib/api'
+import {
+  filterByRange,
+  filterByFeeling,
+  countFeelings,
+  getStreak,
+} from '@/lib/stats';
+import { useAuth } from '@/contexts/AuthContext'
+import { useLocalStorage } from '@/hooks/useStorage';
 
-import EmojiGrid from '../components/EmojiGrid';
-import UserPosts from '../components/UserPosts';
+import EmojiGrid from '@/components/EmojiGrid';
+import Filters from '@/components/Filters';
+import JustLogged from '@/components/JustLogged';
+import Panel from '@/components/Panel';
+import StatTiles from '@/components/StatTiles';
+import Tabs from '@/components/Tabs';
+import UserPosts from '@/components/UserPosts';
+import FeelingBars from '@/components/charts/FeelingBars';
+import FeelingDonut from '@/components/charts/FeelingDonut';
 
-const Dasboard = () => {
+const TABS = [
+  { id: 'log', label: 'Log' },
+  { id: 'history', label: 'History' },
+  { id: 'stats', label: 'Stats' },
+];
+
+const Dashboard = () => {
   const navigate = useNavigate();
 
   // State
   const { user, isLoading } = useAuth();
-  const [posts, setPosts] = useState([]);
-  const [currentEmoji, setCurrentEmoji] = useState(null);
+  const [posts, setPosts] = useState([]); // newest first
+  const [hasLoaded, setHasLoaded] = useState(false);
+  const [favorites, setFavorites] = useState([]);
+  const [loggedId, setLoggedId] = useState(null);
+  const [range, setRange] = useState('30');
+  const [feeling, setFeeling] = useState('all');
+  const [tab, setTab] = useState('log');
+  const [isExpanded, setExpanded] = useLocalStorage('moodsExpanded', false);
+  const [errorMessage, setErrorMessage] = useState('');
+
+  // Changes are sent one at a time, so quick taps are saved in order
+  const saveQueue = useRef(Promise.resolve());
+  const enqueue = (save) => {
+    saveQueue.current = saveQueue.current.then(save);
+    return saveQueue.current;
+  };
 
   // Methods
   const fetchUserPosts = async () => {
     try {
       const result = await fetchPosts();
-      setPosts(result?.data.reverse());
+      setPosts(result.data);
+      setHasLoaded(true);
     } catch (error) {
-      console.error('Error fetching posts:', error.message);
+      setErrorMessage('Could not load your moods. Please refresh the page.');
     }
   };
 
-  const savePost = async () => {
+  const fetchUserFavorites = async () => {
     try {
-      const newPost = {
-        name: currentEmoji.name,
-        secondary: currentEmoji.secondary,
-        type: currentEmoji.type,
-        level: currentEmoji.level,
-        emoji: currentEmoji.emoji,
-      };
-      await createPost(newPost);
-      await fetchUserPosts();
+      setFavorites(await fetchFavorites());
     } catch (error) {
-      console.error('Error saving post:', error.message);
+      setErrorMessage('Could not load your favorites. Please refresh the page.');
     }
   };
+
+  const savePost = async ({ name, secondary, type, level, emoji }) => {
+    setErrorMessage('');
+    try {
+      const { data } = await createPost({ name, secondary, type, level, emoji });
+      setPosts((current) => [data, ...current]);
+      setLoggedId(data._id);
+    } catch (error) {
+      setErrorMessage(`Could not save "${name}". Please try again.`);
+    }
+  };
+
+  // Shown right away. If saving fails, the saved version is loaded again.
+  const updateDetails = (postId, changes) => {
+    setErrorMessage('');
+    setPosts((current) =>
+      current.map((post) => (post._id === postId ? { ...post, ...changes } : post))
+    );
+    enqueue(async () => {
+      try {
+        await updatePost(postId, changes);
+      } catch (error) {
+        await fetchUserPosts();
+        setErrorMessage('Could not save your changes. Please try again.');
+      }
+    });
+  };
+
   const deleteUserPost = async (postId) => {
     if (!confirm('Are you sure you want to delete this post?')) return;
 
+    setErrorMessage('');
     try {
       await deletePost(postId);
-      await fetchUserPosts();
+      setPosts((current) => current.filter((post) => post._id !== postId));
     } catch (error) {
-      console.error('Error deleting post:', error.message);
+      setErrorMessage('Could not delete the mood. Please try again.');
     }
   };
 
-  const formatDateAndTime = (createdAt) => {
-    if (!createdAt) {
-      return { date: '', time: '' };
-    }
-    const date = new Date(createdAt);
-    const postDate = date.toLocaleDateString('en-US', {
-      dateStyle: 'medium',
+  const toggleFavorite = (name) => {
+    const newFavorites = favorites.includes(name)
+      ? favorites.filter((favorite) => favorite !== name)
+      : [...favorites, name];
+
+    setErrorMessage('');
+    setFavorites(newFavorites);
+    enqueue(async () => {
+      try {
+        await saveFavorites(newFavorites);
+      } catch (error) {
+        await fetchUserFavorites();
+        setErrorMessage('Could not save your favorites. Please try again.');
+      }
     });
-    const postTime = date.toLocaleTimeString('en-US', {
-      timeStyle: 'short',
-    });
+  };
+
+  // Derived
+  const stats = useMemo(() => {
+    const inRange = filterByRange(posts, range);
+    const shown = filterByFeeling(inRange, feeling);
+    const counts = countFeelings(inRange);
 
     return {
-      date: postDate,
-      time: postTime,
+      shown,
+      counts,
+      total: inRange.length,
+      streak: getStreak(posts),
+      topFeeling: inRange.length ? counts[0] : null,
     };
-  };
+  }, [posts, range, feeling]);
 
-  // Watchers
-  useEffect(() => {
-    if (currentEmoji) {
-      savePost();
-    }
-    return;
-  }, [currentEmoji]);
+  // The mood just logged, or the newest one after a page load
+  const justLogged = posts.find((post) => post._id === loggedId);
+  const latestPost = justLogged ?? posts[0];
 
   // Lifecycle
   useEffect(() => {
@@ -86,6 +159,7 @@ const Dasboard = () => {
   useEffect(() => {
     if (user?.id) {
       fetchUserPosts();
+      fetchUserFavorites();
     }
   }, [user?.id]);
 
@@ -93,19 +167,70 @@ const Dasboard = () => {
     return null;
   }
 
+  const showOn = (...tabs) => (tabs.includes(tab) ? '' : 'max-md:hidden');
+
   return (
-    <div className='lg:flex-col-1'>
-      <EmojiGrid currentEmoji={currentEmoji} setCurrentEmoji={setCurrentEmoji} />
-      {!!posts.length &&
-        <div className="flex-col-1 md:flex-col-2 widget-padding border-black border-[4px] max-lg:border-t-0 bg-cyan">
-          <h2 className='label-text-1'>History</h2>
-          <div className='grid md:grid-cols-2 gap-[0.5rem]'>
-            {posts ? <UserPosts posts={posts} formatDateAndTime={formatDateAndTime} deletePost={deleteUserPost} /> : ''}
+    <div className='flex flex-col gap-[0.875rem] md:gap-[1.25rem] p-[0.875rem] md:p-[1.25rem]'>
+      <h1 className='sr-only'>Dashboard</h1>
+      <Tabs tabs={TABS} selected={tab} onSelect={setTab} />
+
+      {errorMessage &&
+        <p role='alert' className='border-regular bg-white p-[0.75rem] font-bold'>{errorMessage}</p>
+      }
+
+      <div className={`grid items-start gap-[0.875rem] md:gap-[1.25rem] motion-safe:transition-[grid-template-columns] motion-safe:duration-500 ease-in-out ${isExpanded ? 'moods-expanded lg:grid-cols-[50%_minmax(0,1fr)]' : 'lg:grid-cols-[22.5rem_minmax(0,1fr)]'}`}>
+        <div className={`min-w-0 ${showOn('log')}`}>
+          <EmojiGrid favorites={favorites} isExpanded={isExpanded} setExpanded={setExpanded} onSelect={savePost} />
+        </div>
+
+        <div className='flex flex-col gap-[0.875rem] md:gap-[1.25rem] min-w-0'>
+          {hasLoaded &&
+            <div className={showOn('log')}>
+              <Panel title={justLogged ? 'Just logged' : 'Latest mood'} color='bg-chartreuse'>
+                {latestPost ?
+                  <JustLogged
+                    key={latestPost._id}
+                    post={latestPost}
+                    isFavorite={favorites.includes(latestPost.name)}
+                    onUpdate={updateDetails}
+                    onDelete={deleteUserPost}
+                    onToggleFavorite={toggleFavorite}
+                  /> :
+                  <p>Pick a mood to save it. You can add a note after.</p>
+                }
+              </Panel>
+            </div>
+          }
+          <div className={showOn('stats')}>
+            <StatTiles streak={stats.streak} topFeeling={stats.topFeeling} />
+          </div>
+          <div className={showOn('history', 'stats')}>
+            <Filters range={range} setRange={setRange} feeling={feeling} setFeeling={setFeeling} />
+          </div>
+          <div className={`grid grid-cols-[repeat(auto-fit,minmax(min(26rem,100%),1fr))] gap-[0.875rem] md:gap-[1.25rem] ${showOn('stats')}`}>
+            <Panel title='Moods by feeling' color='bg-hot-pink'>
+              <FeelingBars counts={stats.counts} selected={feeling} onSelect={setFeeling} />
+            </Panel>
+            <Panel title='Share of feelings' color='bg-purple'>
+              {stats.total ?
+                <FeelingDonut counts={stats.counts} total={stats.total} /> :
+                <p>No moods in this date range.</p>
+              }
+            </Panel>
           </div>
         </div>
-      }
+      </div>
+
+      <div className={showOn('history')}>
+        <Panel title='History' color='bg-orange'>
+          {stats.shown.length ?
+            <UserPosts key={`${range}-${feeling}`} posts={stats.shown} deletePost={deleteUserPost} /> :
+            <p>{posts.length ? 'No moods match these filters.' : 'Your moods will show up here.'}</p>
+          }
+        </Panel>
+      </div>
     </div>
   );
 };
 
-export default Dasboard;
+export default Dashboard;

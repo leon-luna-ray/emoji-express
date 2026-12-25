@@ -8,6 +8,7 @@ import path from 'path';
 import './loadEnvironment.mjs';
 import posts from './routes/post.mjs';
 import authRoutes from './routes/auth.mjs';
+import userRoutes from './routes/user.mjs';
 
 for (const name of ['MONGODB_URI', 'SECRET_KEY']) {
   if (!process.env[name]) {
@@ -42,6 +43,7 @@ app.use(cookieParser());
 // Routes
 app.use('/api/v1/auth', authRoutes);
 app.use('/api/v1/posts', posts);
+app.use('/api/v1/user', userRoutes);
 
 // Static
 app.use(express.static('./client/build'));
