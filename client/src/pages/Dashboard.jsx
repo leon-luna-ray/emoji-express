@@ -17,7 +17,7 @@ const Dasboard = () => {
   // Methods
   const fetchUserPosts = async () => {
     try {
-      const result = await fetchPosts(user?.id);
+      const result = await fetchPosts();
       setPosts(result?.data.reverse());
     } catch (error) {
       console.error('Error fetching posts:', error.message);
@@ -27,7 +27,6 @@ const Dasboard = () => {
   const savePost = async () => {
     try {
       const newPost = {
-        userId: user.id,
         createdAt: new Date(),
         name: currentEmoji.name,
         secondary: currentEmoji.secondary,

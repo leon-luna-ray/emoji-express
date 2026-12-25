@@ -7,6 +7,7 @@ app = "emoji-express"
 primary_region = "sea"
 
 [build]
+  dockerfile = "Dockerfile"
 
 [http_service]
   internal_port = 3000
