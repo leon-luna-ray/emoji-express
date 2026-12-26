@@ -16,9 +16,9 @@ RUN pnpm build
 # Server dependencies, without development packages
 FROM base AS deps
 
-WORKDIR /app
+WORKDIR /app/server
 
-COPY package.json pnpm-lock.yaml ./
+COPY server/package.json server/pnpm-lock.yaml ./
 RUN pnpm install --prod --frozen-lockfile
 
 # Final image
@@ -26,14 +26,14 @@ FROM node:26-slim
 
 ENV NODE_ENV=production
 
-WORKDIR /app
+WORKDIR /app/server
 
-COPY --from=deps /app/node_modules ./node_modules
-COPY package.json index.ts app.ts env.ts ./
-COPY middleware ./middleware
-COPY models ./models
-COPY routes ./routes
-COPY --from=client /app/client/build ./client/build
+COPY --from=deps /app/server/node_modules ./node_modules
+COPY server/package.json server/index.ts server/app.ts server/env.ts ./
+COPY server/middleware ./middleware
+COPY server/models ./models
+COPY server/routes ./routes
+COPY --from=client /app/client/build /app/client/build
 
 USER node
 
